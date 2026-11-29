@@ -66,6 +66,11 @@ input[readonly]{cursor:default}
 .rough-section,.power-section{margin-top:10px;border-top:1px dashed rgba(56,189,248,.3);padding-top:10px}
 .section-header{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px}
 .section-title{font-size:10px;color:#38bdf8;font-weight:800;text-transform:uppercase;margin:0;white-space:nowrap}
+.rough-section .section-title{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.section-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.rate-box{display:flex;align-items:center;gap:3px;flex-shrink:0}
+.rate-box input#pumpRate{width:58px;height:24px;padding:2px 4px;font-size:11px;text-align:center;border-radius:5px}
+.rate-unit{font-size:9px;font-weight:800;color:#38bdf8;white-space:nowrap}
 .btn-add{background:var(--add-btn-bg);color:#fff;border:0;padding:5px 9px;font-size:10px;font-weight:bold;border-radius:5px;cursor:pointer;white-space:nowrap;flex-shrink:0}
 .btn-delete{
 background:var(--del-btn-bg);color:#fff;border:0;padding:0;font-size:11px;font-weight:bold;
@@ -135,6 +140,8 @@ h2{font-size:13px}
 .dip-row,.liter-row{gap:4px}
 input,select{padding:7px 4px;font-size:10px}
 .section-title{font-size:9px}
+.rate-box input#pumpRate{width:48px;font-size:10px}
+.rate-unit{font-size:8px}
 .result-item{font-size:10px}
 .reset-btn,button.calculate-btn{font-size:10px;padding:9px 5px}
 .liter-row input{font-size:9px;padding:7px 2px}
@@ -661,7 +668,13 @@ if(document.readyState==='loading'){
     <div class="rough-section">
         <div class="section-header">
             <div class="section-title">Live / Ruff Dip Tracking (Optional)</div>
-            <button type="button" class="btn-add" onclick="addRuffDipRow()">+ Add</button>
+            <div class="section-actions">
+                <div class="rate-box" title="Pump Rate (mm/মিনিট) — Ruff Dip না থাকলে এই রেট দিয়ে হিসাব হবে">
+                    <input type="text" id="pumpRate" value="5.2" inputmode="decimal" autocomplete="off" aria-label="Pump Rate (mm/min)">
+                    <span class="rate-unit">mm/m</span>
+                </div>
+                <button type="button" class="btn-add" onclick="addRuffDipRow()">+ Add</button>
+            </div>
         </div>
         <div id="ruffDipContainer"></div>
     </div>
@@ -763,6 +776,12 @@ let correctionTableData = null;
 let literDataLoading = false;
 let globalShutoffTotalMins = 0;
 let globalRatePerMinute = 0;
+const DEFAULT_PUMP_RATE = 5.2;
+function getManualPumpRate() {
+    const el = document.getElementById('pumpRate');
+    const v = el ? parseFloat(el.value) : NaN;
+    return (Number.isFinite(v) && v > 0) ? v : DEFAULT_PUMP_RATE;
+}
 let globalPumpStartMins = 0;
 let globalTotalDowntimeMins = 0;
 let globalOpeningDip = 0;
@@ -1051,7 +1070,7 @@ function saveFormData() {
     if (isRestoring) return;
     try {
         const data = { version: 1, fields: {}, ruffRows: [], powerRows: [] };
-        document.querySelectorAll('#tankSelector, #shipSelector, #tankName, #openingDip, #closingDip, #pumpStart')
+        document.querySelectorAll('#tankSelector, #shipSelector, #tankName, #openingDip, #closingDip, #pumpStart, #pumpRate')
         .forEach(function(input) {
             data.fields[input.id] = input.value;
         });
@@ -1281,6 +1300,7 @@ function resetCalculator() {
         $('openingDip').value = '';
         $('closingDip').value = '';
         $('pumpStart').value = '';
+        $('pumpRate').value = String(DEFAULT_PUMP_RATE);
         clearChildren($('ruffDipContainer'));
         clearChildren($('powerCutContainer'));
         $('resultBox').style.display = 'none';
@@ -1498,7 +1518,7 @@ function calculatePumpTime() {
         const dipChange = globalOpeningDip - first.dip;
         if (elapsed > 0 && dipChange > 0) globalRatePerMinute = dipChange / elapsed;
     }
-    if (!Number.isFinite(globalRatePerMinute) || globalRatePerMinute <= 0) globalRatePerMinute = 5.2;
+    if (!Number.isFinite(globalRatePerMinute) || globalRatePerMinute <= 0) globalRatePerMinute = getManualPumpRate();
     const totalRunningMinutes = totalDipToCover / globalRatePerMinute;
     globalTotalRunningMinutes = totalRunningMinutes;
     const powerResult = getPowerCutIntervals();

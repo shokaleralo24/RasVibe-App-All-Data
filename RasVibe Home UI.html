@@ -524,6 +524,36 @@
   border-radius:4px;
 }
 
+.poster-fav-btn {
+  position:absolute;
+  top:5px;
+  left:5px;
+  z-index:11;
+  width:26px;
+  height:26px;
+  padding:0;
+  border:0;
+  border-radius:50%;
+  background:rgba(0,0,0,.65);
+  color:#ffffff;
+  font-size:15px;
+  line-height:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
+  -webkit-user-select:none;
+  transition:transform .15s ease, color .15s ease;
+}
+.poster-fav-btn:active {transform:scale(1.25)}
+.poster-fav-btn.active {
+  color:#facc15;
+  text-shadow:0 0 6px rgba(250,204,21,.8);
+}
+.list-view .poster-fav-btn {width:22px;height:22px;font-size:13px;top:3px;left:3px}
+
 .movie-info {padding:6px 2px 0}
 
 .movie-title {
@@ -2415,11 +2445,25 @@ function buildMovieCard(movie, originalIndex) {
   play.className = "play-icon";
   play.textContent = "▶";
 
-  const tag = document.createElement("div");
-  tag.className = "quality-tag";
-  tag.textContent = links.length > 1 ? links.length + " OPTIONS" : "PLAY";
+  const favOn = isMovieFavorited(movie);
+  const favBtn = document.createElement("button");
+  favBtn.type = "button";
+  favBtn.className = "poster-fav-btn" + (favOn ? " active" : "");
+  favBtn.textContent = favOn ? "★" : "☆";
+  favBtn.title = "Favorite";
+  favBtn.setAttribute("aria-label", "Favorite toggle");
+  favBtn.setAttribute("data-fav-key", getFavMovieKey(movie));
+  favBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    e.preventDefault();
+    const updatedFav = toggleMovieFavorite(movie);
+    syncFavStars(getFavMovieKey(movie), updatedFav);
+    if (window.__isFavoritesActive) {
+      window.toggleFavoritesFilter(true);
+    }
+  });
 
-  poster.append(img, overlay, play, tag);
+  poster.append(img, overlay, play, favBtn);
 
   const info = document.createElement("div");
   info.className = "movie-info";
@@ -2567,6 +2611,16 @@ function toggleMovieFavorite(movie) {
   }
 }
 
+// Updates every poster star for one movie
+function syncFavStars(key, isFav) {
+  document.querySelectorAll(".poster-fav-btn").forEach(function(btn) {
+    if (btn.getAttribute("data-fav-key") === key) {
+      btn.className = "poster-fav-btn" + (isFav ? " active" : "");
+      btn.textContent = isFav ? "★" : "☆";
+    }
+  });
+}
+
 // Handler for when an item is removed from Android Native Favorite card
 window.onFavoriteRemovedFromNative = function(titleKey) {
   try {
@@ -2575,13 +2629,9 @@ window.onFavoriteRemovedFromNative = function(titleKey) {
     list = list.filter(item => getFavMovieKey(item) !== k);
     localStorage.setItem("rasvibe_fav_movies", JSON.stringify(list));
 
-    const options = document.getElementById("videoOptions");
-    if (options) {
-      const allStars = options.querySelectorAll(".fav-star-btn");
-      allStars.forEach(s => {
-        s.className = "fav-star-btn";
-        s.textContent = "☆";
-      });
+    syncFavStars(k, false);
+    if (window.__isFavoritesActive) {
+      window.toggleFavoritesFilter(true);
     }
   } catch(e) {}
 };
@@ -2669,29 +2719,10 @@ function openMovie(index) {
     const actionWrap = document.createElement("div");
     actionWrap.className = "video-option-actions";
 
-    const starBtn = document.createElement("span");
-    starBtn.className = "fav-star-btn" + (isMovieFavorited(movie) ? " active" : "");
-    starBtn.textContent = isMovieFavorited(movie) ? "★" : "☆";
-    starBtn.title = "Favorite";
-    starBtn.setAttribute("role", "button");
-    starBtn.setAttribute("aria-label", "Favorite toggle");
-    starBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const updatedFav = toggleMovieFavorite(movie);
-      const allStars = options.querySelectorAll(".fav-star-btn");
-      allStars.forEach(s => {
-        s.className = "fav-star-btn" + (updatedFav ? " active" : "");
-        s.textContent = updatedFav ? "★" : "☆";
-      });
-      if (window.__isFavoritesActive) {
-        window.toggleFavoritesFilter(true);
-      }
-    });
-
     const action = document.createElement("span");
     action.textContent = "WATCH ▶";
 
-    actionWrap.append(starBtn, action);
+    actionWrap.append(action);
     button.append(name, actionWrap);
     button.addEventListener("click", () => {
       selectMovie(movie, link);

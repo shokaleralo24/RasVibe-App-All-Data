@@ -516,7 +516,11 @@
 .quality-tag {
   position:absolute;
   top:6px;
-  left:5px;
+  right:5px;
+  z-index:11;
+  font-weight:bold;
+  letter-spacing:.3px;
+  pointer-events:none;
   background:rgba(0,0,0,.8);
   color:white;
   padding:4px 6px;
@@ -553,6 +557,7 @@
   text-shadow:0 0 6px rgba(250,204,21,.8);
 }
 .list-view .poster-fav-btn {width:22px;height:22px;font-size:13px;top:3px;left:3px}
+.list-view .quality-tag {top:3px;right:3px;padding:2px 3px;font-size:6.5px}
 
 .movie-info {padding:6px 2px 0}
 
@@ -2464,6 +2469,13 @@ function buildMovieCard(movie, originalIndex) {
   });
 
   poster.append(img, overlay, play, favBtn);
+
+  if (links.length > 1) {
+    const tag = document.createElement("div");
+    tag.className = "quality-tag";
+    tag.textContent = links.length + " OPTIONS";
+    poster.appendChild(tag);
+  }
 
   const info = document.createElement("div");
   info.className = "movie-info";

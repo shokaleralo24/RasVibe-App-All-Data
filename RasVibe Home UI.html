@@ -105,8 +105,15 @@
         }
 
         /* Vertical List View for Live Events & Popular Live Events */
-        .live-slider-container.vertical-view,
+        /* Popular Live Events (Auto): vertical view shows two cards side by side */
         .lfe-slider-container.vertical-view {
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            overflow: visible !important;
+            scroll-snap-type: none !important;
+            gap: 8px !important;
+        }
+        .live-slider-container.vertical-view {
             display: flex !important;
             flex-direction: column !important;
             overflow-x: visible !important;
@@ -125,7 +132,8 @@
             flex: 0 0 auto !important;
             max-width: 100% !important;
             width: 100% !important;
-            height: 105px !important; /* বর্তমানের চেয়ে ডাবল সাইজ করে স্ট্যান্ডার্ড হাইট দেওয়া হলো */
+            height: 90px !important; /* দুই কলামে মানানসই হাইট */
+            min-width: 0 !important;
             margin-bottom: 0 !important;
         }
         .lfe-slider-container.vertical-view .card-play-indicator {

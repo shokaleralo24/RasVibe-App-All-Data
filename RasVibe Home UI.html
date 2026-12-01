@@ -904,6 +904,32 @@
 }
 .ltv-card img.ltv-fallback { background: #1e293b; padding: 12px; }
 
+
+/* ===== Grid view toggles: CATEGORIES (2 columns) & LIVE TV CHANNELS (4 per row) ===== */
+.category-container.vertical-view {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px !important;
+    overflow: visible !important;
+    scroll-snap-type: none !important;
+}
+.category-container.vertical-view .cat-card {
+    flex: none !important;
+    width: auto !important;
+    min-width: 0;
+}
+.ltv-slider-container.vertical-view {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px !important;
+    overflow: visible !important;
+}
+.ltv-slider-container.vertical-view .ltv-card {
+    flex: none !important;
+    width: auto !important;
+    height: auto !important;
+    aspect-ratio: 96 / 60;
+}
 </style>
 <script id="ras-theme-engine">
 /* RasVibe Light/Dark/Custom theme engine — follows the theme chosen in the RasVibe app */
@@ -1260,7 +1286,21 @@ if(document.readyState==='loading'){
     <div class="lfe-slider-container" id="lfeSliderContainer"><div style="color: #8b949e; font-size: 12px; padding: 10px;">Loading live events...</div></div>
 </div>
 
-<div style="font-size: 13px; font-weight: bold; margin: 15px 0 10px 5px; color: #10b981;" id="categoryTitleMain">CATEGORIES</div>
+<div id="categoryTitleMain" style="margin: 15px 0 10px 5px;">
+    <div style="display: flex; align-items: center; justify-content: space-between;">
+        <span style="font-size: 13px; font-weight: bold; color: #10b981;">CATEGORIES</span>
+        <button class="view-icon-btn" id="catViewToggleBtn" onclick="toggleCatView()" title="Toggle List/Slider View" aria-label="Toggle List/Slider View" style="padding: 4px 6px; background: #161b22; border: 1px solid #30363d; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #10b981;">
+            <svg id="catViewToggleSvg" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="8" y1="6" x2="21" y2="6"></line>
+                <line x1="8" y1="12" x2="21" y2="12"></line>
+                <line x1="8" y1="18" x2="21" y2="18"></line>
+                <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                <line x1="3" y1="18" x2="3.01" y2="18"></line>
+            </svg>
+        </button>
+    </div>
+</div>
 
 <div class="category-container">
     <div class="cat-card" onclick="sendData('https://Playlist>tv9.workerbot-tv9.workers.dev/toffee.m3u')">
@@ -1302,12 +1342,24 @@ if(document.readyState==='loading'){
 
 <!-- LIVE TV CHANNELS (new) -->
 <div class="ltv-wrapper" id="ltvWrapper">
-    <div class="lfe-header-row">
-        <span class="lfe-header-title">LIVE TV CHANNELS</span>
-        <div class="lfe-live-indicator">
-            <span class="lfe-dot"></span>
-            <span class="lfe-live-text">LIVE</span>
+    <div class="lfe-header-row" style="display: flex; align-items: center; justify-content: space-between;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="lfe-header-title">LIVE TV CHANNELS</span>
+            <div class="lfe-live-indicator">
+                <span class="lfe-dot"></span>
+                <span class="lfe-live-text">LIVE</span>
+            </div>
         </div>
+        <button class="view-icon-btn" id="ltvViewToggleBtn" onclick="toggleLtvView()" title="Toggle List/Slider View" aria-label="Toggle List/Slider View" style="padding: 4px 6px; background: #161b22; border: 1px solid #30363d; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #10b981;">
+            <svg id="ltvViewToggleSvg" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="8" y1="6" x2="21" y2="6"></line>
+                <line x1="8" y1="12" x2="21" y2="12"></line>
+                <line x1="8" y1="18" x2="21" y2="18"></line>
+                <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                <line x1="3" y1="18" x2="3.01" y2="18"></line>
+            </svg>
+        </button>
     </div>
     <div class="ltv-slider-container" id="ltvSliderContainer"></div>
 </div>
@@ -1456,6 +1508,32 @@ function toggleLfeView() {
         }
     }
 }
+
+/* CATEGORIES (2 columns) and LIVE TV CHANNELS (4 per row) grid toggles — choice is remembered */
+function rasSetGridView(containerSel, svgId, on) {
+    const container = document.querySelector(containerSel);
+    const svg = document.getElementById(svgId);
+    if (container) container.classList.toggle("vertical-view", on);
+    if (svg) {
+        svg.innerHTML = on
+            ? '<rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect>'
+            : '<line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line>';
+    }
+}
+let isCatVertical = false, isLtvVertical = false;
+try { isCatVertical = localStorage.getItem("rasvibe_cat_grid") === "1"; isLtvVertical = localStorage.getItem("rasvibe_ltv_grid") === "1"; } catch (e) {}
+function toggleCatView() {
+    isCatVertical = !isCatVertical;
+    try { localStorage.setItem("rasvibe_cat_grid", isCatVertical ? "1" : "0"); } catch (e) {}
+    rasSetGridView(".category-container", "catViewToggleSvg", isCatVertical);
+}
+function toggleLtvView() {
+    isLtvVertical = !isLtvVertical;
+    try { localStorage.setItem("rasvibe_ltv_grid", isLtvVertical ? "1" : "0"); } catch (e) {}
+    rasSetGridView("#ltvSliderContainer", "ltvViewToggleSvg", isLtvVertical);
+}
+rasSetGridView(".category-container", "catViewToggleSvg", isCatVertical);
+rasSetGridView("#ltvSliderContainer", "ltvViewToggleSvg", isLtvVertical);
 
 let allLiveMatches = [];
 let liveActiveCategory = "All";

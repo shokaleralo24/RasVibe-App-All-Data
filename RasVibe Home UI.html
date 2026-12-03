@@ -1553,25 +1553,66 @@ const CRICKET_TEAMS_PRIORITY = [
 ];
 
 const FOOTBALL_TEAMS_PRIORITY = [
-    "ARGENTINA", "BRAZIL", "PORTUGAL", "SPAIN", "FRANCE", "GERMANY",
-    "REAL MADRID", "BARCELONA", "MANCHESTER CITY", "MANCHESTER UNITED",
-    "ARSENAL", "LIVERPOOL", "CHELSEA", "BAYERN", "PSG", "JUVENTUS", "INTER", "AC MILAN"
+    "ARGENTINA", "BRAZIL", "PORTUGAL", "SPAIN", "FRANCE", "GERMANY", "ENGLAND", "ITALY", "NETHERLANDS", "BELGIUM", "CROATIA",
+    "REAL MADRID", "BARCELONA", "ATLÉTICO MADRID", "ATLETICO MADRID", "MANCHESTER CITY", "MANCHESTER UNITED",
+    "ARSENAL", "LIVERPOOL", "CHELSEA", "TOTTENHAM", "NEWCASTLE", "BAYERN", "DORTMUND", "PSG", "PARIS SAINT-GERMAIN",
+    "JUVENTUS", "INTER", "AC MILAN", "NAPOLI", "AL-NASSR", "AL NASSR", "AL-HILAL", "AL HILAL", "INTER MIAMI"
 ];
 
-function getMatchPriorityScore(match) {
+/* Popular football competitions (matched on the league part of eventTitle) */
+const FOOTBALL_LEAGUES_PRIORITY = [
+    "PREMIER LEAGUE", "EPL", "LALIGA", "LA LIGA", "SERIE A", "BUNDESLIGA", "LIGUE 1",
+    "UCL", "UEFA CHAMPIONS LEAGUE", "EUROPA LEAGUE", "CONFERENCE LEAGUE", "NATIONS LEAGUE",
+    "FA CUP", "CARABAO", "EFL CUP", "COPA DEL REY", "COPPA ITALIA", "DFB POKAL", "SUPERCOPA",
+    "WORLD CUP", "CLUB WORLD CUP", "EURO 20", "EUROS", "COPA AMERICA", "COPA AMÉRICA", "SAUDI PRO LEAGUE", "MLS"
+];
+
+/* eventTitle looks like "CRICKET | ODI SERIES" — the part before the first "|" is the sport */
+function getMatchSport(match) {
+    const title = String(match.eventTitle || "");
+    const idx = title.indexOf("|");
+    return idx > 0 ? title.slice(0, idx).trim().toUpperCase() : "";
+}
+
+function isCricketMatch(match) {
+    const sport = getMatchSport(match);
+    if (sport) return sport === "CRICKET";
     const text = `${match.eventTitle || ""} ${match.team1Title || ""} ${match.team2Title || ""}`.toUpperCase();
-    for (const team of CRICKET_TEAMS_PRIORITY) {
-        if (text.includes(team)) return 30;
+    return /\bCRICKET\b|\bT20|\bT10\b|\bODI\b|\bBPL\b|\bIPL\b|\bPSL\b|\bBBL\b|BIG BASH|\bICC\b/.test(text);
+}
+
+function isFootballMatch(match) {
+    const sport = getMatchSport(match);
+    if (sport) return sport === "FOOTBALL" || sport === "SOCCER";
+    const text = `${match.eventTitle || ""}`.toUpperCase();
+    return !/AMERICAN FOOTBALL|\bNFL\b/.test(text) && /FOOTBALL|SOCCER/.test(text);
+}
+
+function isPopularFootballMatch(match) {
+    if (!isFootballMatch(match)) return false;
+    const league = String(match.eventTitle || "").toUpperCase();
+    if (/\bAFC\b|\bCAF\b|CONCACAF/.test(league)) return false;
+    if (FOOTBALL_LEAGUES_PRIORITY.some(l => league.includes(l))) return true;
+    const teams = `${match.team1Title || ""} | ${match.team2Title || ""}`.toUpperCase();
+    if (/\bU\s?(15|16|17|18|19|20|21|23)\b/.test(teams + " " + league)) return false; // youth matches are not "popular"
+    return FOOTBALL_TEAMS_PRIORITY.some(t => teams.includes(t));
+}
+
+/* 2 = cricket (always first), 1 = popular football, 0 = everything else */
+function getMatchSportTier(match) {
+    if (isCricketMatch(match)) return 2;
+    if (isPopularFootballMatch(match)) return 1;
+    return 0;
+}
+
+/* Inside the same group: big cricket nations / big football teams come first */
+function getMatchPriorityScore(match) {
+    const teams = `${match.team1Title || ""} ${match.team2Title || ""}`.toUpperCase();
+    if (isCricketMatch(match)) {
+        return CRICKET_TEAMS_PRIORITY.some(t => teams.includes(t)) ? 2 : 0;
     }
-    if (text.includes("CRICKET") || text.includes("T20") || text.includes("ODI") || text.includes("TEST") || 
-        text.includes("BPL") || text.includes("IPL") || text.includes("PSL") || text.includes("BIG BASH") || text.includes("ICC")) {
-        return 25;
-    }
-    for (const team of FOOTBALL_TEAMS_PRIORITY) {
-        if (text.includes(team)) return 20;
-    }
-    if (text.includes("FOOTBALL") || text.includes("SOCCER") || text.includes("LEAGUE") || text.includes("CHAMPIONS")) {
-        return 10;
+    if (isFootballMatch(match)) {
+        return FOOTBALL_TEAMS_PRIORITY.some(t => teams.includes(t)) ? 1 : 0;
     }
     return 0;
 }
@@ -1620,6 +1661,11 @@ function getMatchState(match, now) {
 function sortMatches(list) {
     const now = Date.now();
     return list.slice().sort((a, b) => {
+        // 1) Cricket first, 2) popular football next, 3) everything else
+        const tierA = getMatchSportTier(a);
+        const tierB = getMatchSportTier(b);
+        if (tierA !== tierB) return tierB - tierA;
+
         const stateA = getMatchState(a, now);
         const stateB = getMatchState(b, now);
 

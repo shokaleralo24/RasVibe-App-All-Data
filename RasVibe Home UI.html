@@ -565,6 +565,34 @@
   text-shadow:0 0 6px rgba(250,204,21,.8);
 }
 .list-view .poster-fav-btn {width:22px;height:22px;font-size:13px;top:3px;left:3px}
+.poster-detail-btn {
+  position:absolute;
+  top:5px;
+  right:5px;
+  z-index:11;
+  width:26px;
+  height:26px;
+  padding:0;
+  border:0;
+  border-radius:50%;
+  background:rgba(0,0,0,.65);
+  color:#ffffff;
+  font-size:14px;
+  font-weight:700;
+  font-family:Georgia, 'Times New Roman', serif;
+  font-style:italic;
+  line-height:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
+  -webkit-user-select:none;
+  transition:transform .15s ease, background .15s ease;
+}
+.poster-detail-btn:active {transform:scale(1.25);background:rgba(37,99,235,.85)}
+.list-view .poster-detail-btn {width:22px;height:22px;font-size:12px;top:3px;right:3px}
 .list-view .quality-tag {top:3px;right:3px;padding:2px 3px;font-size:6.5px}
 
 .movie-info {padding:6px 2px 0}
@@ -2602,6 +2630,22 @@ function buildMovieCard(movie, originalIndex) {
 
   poster.append(img, overlay, play, favBtn);
 
+  // Single-link movie: details (i) button on the right corner opens the popup
+  if (links.length === 1) {
+    const detailBtn = document.createElement("button");
+    detailBtn.type = "button";
+    detailBtn.className = "poster-detail-btn";
+    detailBtn.textContent = "i";
+    detailBtn.title = "Details";
+    detailBtn.setAttribute("aria-label", "Show details");
+    detailBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      openMovie(originalIndex);
+    });
+    poster.appendChild(detailBtn);
+  }
+
   if (links.length > 1) {
     const tag = document.createElement("div");
     tag.className = "quality-tag";
@@ -2628,7 +2672,12 @@ function buildMovieCard(movie, originalIndex) {
   card.append(poster, info);
 
   card.addEventListener("click", () => {
-    openMovie(originalIndex);
+    // Single-link movie plays directly; multi-link movie opens the options popup
+    if (links.length === 1) {
+      selectMovie(movie, links[0]);
+    } else {
+      openMovie(originalIndex);
+    }
   });
 
   return card;

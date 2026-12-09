@@ -436,8 +436,10 @@
 .movie-grid {
   display:grid;
   grid-template-columns:repeat(var(--columns),minmax(0,1fr));
-  gap:12px 9px;
+  gap:12px 6px;
 }
+/* গ্রিড ভিউ: দুই পাশের ফাঁকা জায়গা কার্ডগুলোর মাঝের ফাঁকের সমান (৬px), সব কার্ড সমান চওড়া */
+.movie-grid:not(.list-view) {margin-left:-6px;margin-right:-6px}
 
 .movie-card {
   min-width:0;
@@ -596,14 +598,19 @@
 .list-view .quality-tag {top:3px;right:3px;padding:2px 3px;font-size:6.5px}
 
 
-/* ===== MOVIE CARD ACTION ROW (favorite / details-options / share above the title) ===== */
+/* ===== MOVIE CARD ACTION ROW (favorite / details-options / share) — thumbnail-এর একদম নিচে মাঝখানে ===== */
 .movie-actions {
+  position:absolute;
+  left:0;right:0;bottom:6px;
+  z-index:12;
   display:flex;
   align-items:center;
+  justify-content:center;
   gap:5px;
-  margin:0 0 4px;
+  padding:0 4px;
   min-height:22px;
 }
+.movie-act-btn {box-shadow:0 1px 4px rgba(0,0,0,.45)}
 .movie-act-btn {
   flex:0 0 auto;
   height:22px;
@@ -633,8 +640,11 @@
 .movie-act-btn.movie-options-chip {font-size:8px;font-weight:700;letter-spacing:.3px;padding:0 7px;color:#93c5fd}
 .movie-act-btn.movie-share-btn {color:#34d399}
 .movie-act-btn.movie-share-btn:active {background:#059669;color:#ffffff}
-.list-view .movie-actions {margin-bottom:3px;min-height:20px}
-.list-view .movie-act-btn {height:20px;min-width:20px;font-size:11px}
+.list-view .movie-actions {bottom:3px;gap:3px;padding:0 2px;min-height:18px}
+.list-view .movie-act-btn {height:18px;min-width:18px;font-size:10px;padding:0 3px}
+.list-view .movie-act-btn svg {width:10px;height:10px}
+.list-view .movie-act-btn.movie-options-chip {padding:0 5px;font-size:8px}
+.list-view .movie-options-chip .opt-word {display:none}
 
 /* SHARE SHEET */
 .rv-share-backdrop {
@@ -2982,7 +2992,7 @@ function buildMovieCard(movie, originalIndex) {
     const tag = document.createElement("button");
     tag.type = "button";
     tag.className = "movie-act-btn movie-options-chip";
-    tag.textContent = links.length + " OPTIONS";
+    tag.innerHTML = links.length + '<span class="opt-word"> OPTIONS</span>';
     tag.title = "Watch options";
     tag.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -3022,7 +3032,8 @@ function buildMovieCard(movie, originalIndex) {
   date.className = "movie-date";
   date.textContent = movie.date || "Popular";
 
-  info.append(actions, title, desc, date);
+  poster.appendChild(actions);
+  info.append(title, desc, date);
   card.append(poster, info);
 
   card.addEventListener("click", () => {

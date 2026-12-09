@@ -536,7 +536,7 @@
   border-radius:4px;
 }
 
-.poster-fav-btn {
+.poster .poster-fav-btn {
   position:absolute;
   top:5px;
   left:5px;
@@ -559,13 +559,13 @@
   -webkit-user-select:none;
   transition:transform .15s ease, color .15s ease;
 }
-.poster-fav-btn:active {transform:scale(1.25)}
-.poster-fav-btn.active {
+.poster .poster-fav-btn:active {transform:scale(1.25)}
+.poster .poster-fav-btn.active {
   color:#facc15;
   text-shadow:0 0 6px rgba(250,204,21,.8);
 }
-.list-view .poster-fav-btn {width:22px;height:22px;font-size:13px;top:3px;left:3px}
-.poster-detail-btn {
+.list-view .poster .poster-fav-btn {width:22px;height:22px;font-size:13px;top:3px;left:3px}
+.poster .poster-detail-btn {
   position:absolute;
   top:5px;
   right:5px;
@@ -591,9 +591,95 @@
   -webkit-user-select:none;
   transition:transform .15s ease, background .15s ease;
 }
-.poster-detail-btn:active {transform:scale(1.25);background:rgba(37,99,235,.85)}
-.list-view .poster-detail-btn {width:22px;height:22px;font-size:12px;top:3px;right:3px}
+.poster .poster-detail-btn:active {transform:scale(1.25);background:rgba(37,99,235,.85)}
+.list-view .poster .poster-detail-btn {width:22px;height:22px;font-size:12px;top:3px;right:3px}
 .list-view .quality-tag {top:3px;right:3px;padding:2px 3px;font-size:6.5px}
+
+
+/* ===== MOVIE CARD ACTION ROW (favorite / details-options / share above the title) ===== */
+.movie-actions {
+  display:flex;
+  align-items:center;
+  gap:5px;
+  margin:0 0 4px;
+  min-height:22px;
+}
+.movie-act-btn {
+  flex:0 0 auto;
+  height:22px;
+  min-width:22px;
+  padding:0 5px;
+  border:1px solid #29354a;
+  border-radius:11px;
+  background:#1b2433;
+  color:#e5e7eb;
+  font-size:12px;
+  line-height:1;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
+  -webkit-user-select:none;
+  transition:transform .15s ease, background .15s ease, color .15s ease;
+}
+.movie-act-btn:active {transform:scale(1.18)}
+.movie-act-btn svg {width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.movie-act-btn.poster-fav-btn {font-size:13px}
+.movie-act-btn.poster-fav-btn.active {color:#facc15;text-shadow:0 0 6px rgba(250,204,21,.8)}
+.movie-act-btn.poster-detail-btn {font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:700;font-size:12px}
+.movie-act-btn.poster-detail-btn:active {background:#2563eb;color:#ffffff}
+.movie-act-btn.movie-options-chip {font-size:8px;font-weight:700;letter-spacing:.3px;padding:0 7px;color:#93c5fd}
+.movie-act-btn.movie-share-btn {color:#34d399}
+.movie-act-btn.movie-share-btn:active {background:#059669;color:#ffffff}
+.list-view .movie-actions {margin-bottom:3px;min-height:20px}
+.list-view .movie-act-btn {height:20px;min-width:20px;font-size:11px}
+
+/* SHARE SHEET */
+.rv-share-backdrop {
+  position:fixed;inset:0;z-index:99990;
+  background:rgba(0,0,0,.55);
+  display:none;align-items:flex-end;justify-content:center;
+}
+.rv-share-backdrop.show {display:flex}
+.rv-share-sheet {
+  width:100%;max-width:480px;
+  background:#161b22;color:#f0f6fc;
+  border:1px solid #30363d;border-bottom:0;
+  border-radius:16px 16px 0 0;
+  padding:16px 16px 20px;
+  box-shadow:0 -8px 30px rgba(0,0,0,.45);
+  animation:rvSheetUp .22s ease;
+}
+@keyframes rvSheetUp {from{transform:translateY(40px);opacity:.4} to{transform:none;opacity:1}}
+.rv-share-head {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.rv-share-head h4 {font-size:15px;margin:0}
+.rv-share-close {background:transparent;border:0;color:#8b949e;font-size:22px;line-height:1;cursor:pointer;padding:0 4px}
+.rv-share-title {font-size:12px;color:#8b949e;margin-bottom:10px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rv-share-link {
+  font-size:12px;color:#93c5fd;word-break:break-all;
+  background:#0d1117;border:1px solid #30363d;border-radius:8px;
+  padding:9px 10px;margin-bottom:14px;user-select:all;-webkit-user-select:all;
+}
+.rv-share-actions {display:flex;gap:10px}
+.rv-share-actions button {
+  flex:1;border:0;border-radius:10px;padding:11px 10px;
+  font-size:14px;font-weight:600;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+}
+.rv-share-actions button svg {width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.rv-share-copy {background:#21262d;color:#f0f6fc;border:1px solid #30363d !important}
+.rv-share-send {background:#238636;color:#ffffff}
+.rv-toast {
+  position:fixed;left:50%;bottom:28px;z-index:99999;
+  transform:translateX(-50%) translateY(20px);
+  background:#21262d;color:#f0f6fc;border:1px solid #30363d;
+  padding:9px 16px;border-radius:20px;font-size:13px;
+  opacity:0;pointer-events:none;transition:opacity .2s ease, transform .2s ease;
+  max-width:86vw;text-align:center;
+}
+.rv-toast.show {opacity:1;transform:translateX(-50%) translateY(0)}
 
 .movie-info {padding:6px 2px 0}
 
@@ -1457,6 +1543,23 @@ if(document.readyState==='loading'){
   </div>
 
 </div>
+
+<!-- SHARE SHEET -->
+<div class="rv-share-backdrop" id="rvShareBackdrop">
+  <div class="rv-share-sheet" role="dialog" aria-modal="true" aria-labelledby="rvShareHeading">
+    <div class="rv-share-head">
+      <h4 id="rvShareHeading">Share movie</h4>
+      <button class="rv-share-close" id="rvShareClose" type="button" aria-label="Close">×</button>
+    </div>
+    <div class="rv-share-title" id="rvShareTitle"></div>
+    <div class="rv-share-link" id="rvShareLink"></div>
+    <div class="rv-share-actions">
+      <button class="rv-share-copy" id="rvShareCopy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copy link</button>
+      <button class="rv-share-send" id="rvShareSend" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share</button>
+    </div>
+  </div>
+</div>
+<div class="rv-toast" id="rvToast"></div>
 
 <!-- DETAILS MODAL -->
 
@@ -2531,10 +2634,14 @@ async function loadMovies() {
     });
     renderMovies();
     hideLoader();
+    window.__rvMoviesReady = true;
+    processPendingMovieDeepLink();
   } catch(error) {
     grid.innerHTML = '<div class="empty">Unable to load movies.<br>Check your internet connection.</div>';
     console.error("Movie loading error:", error);
     hideLoader();
+    window.__rvMoviesFailed = true;
+    processPendingMovieDeepLink();
   }
 }
 
@@ -2581,6 +2688,170 @@ function parseVideoURL(raw) {
   const headers = parts.slice(1).join("&");
   return { videoUrl: headers ? videoUrl + "|" + headers : videoUrl };
 }
+
+/* ===== SHARE + DEEP LINK (movie id) ===== */
+const MOVIE_SHARE_BASE = "https://shokaleralo24.github.io/Rasvibe/";
+
+function getMovieShareId(movie) {
+  if (!movie || movie.id === undefined || movie.id === null) return "";
+  return String(movie.id).trim();
+}
+
+function buildMovieShareUrl(movie) {
+  const id = getMovieShareId(movie);
+  return id ? MOVIE_SHARE_BASE + "?id=" + encodeURIComponent(id) : "";
+}
+
+let rvToastTimer = null;
+function rvToast(text) {
+  const el = document.getElementById("rvToast");
+  if (!el) return;
+  el.textContent = text;
+  el.classList.add("show");
+  clearTimeout(rvToastTimer);
+  rvToastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+function rvAppBridge() {
+  return (window.RasVibeApp && typeof window.RasVibeApp.copyText === "function") ? window.RasVibeApp : null;
+}
+
+function rvCopyText(text) {
+  const app = rvAppBridge();
+  if (app) {
+    try { app.copyText(text); rvToast("Link copied"); return; } catch (e) {}
+  }
+  const fallback = () => {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      rvToast(ok ? "Link copied" : "Copy failed. Long-press the link to copy.");
+    } catch (e) {
+      rvToast("Copy failed. Long-press the link to copy.");
+    }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => rvToast("Link copied"), fallback);
+  } else {
+    fallback();
+  }
+}
+
+function rvShareText(title, url) {
+  const message = (title ? title + "\n" : "") + url;
+  const app = rvAppBridge();
+  if (app && typeof app.shareText === "function") {
+    try { app.shareText(title || "RasVibe", message); return; } catch (e) {}
+  }
+  if (navigator.share) {
+    navigator.share({ title: title || "RasVibe", text: title || "", url: url }).catch(() => {});
+    return;
+  }
+  rvCopyText(url);
+}
+
+let rvShareCurrent = null;
+function openMovieShare(movie) {
+  const url = buildMovieShareUrl(movie);
+  if (!url) { rvToast("This movie has no share link"); return; }
+  rvShareCurrent = { title: (movie.title || "").trim(), url: url };
+  document.getElementById("rvShareTitle").textContent = rvShareCurrent.title;
+  document.getElementById("rvShareLink").textContent = url;
+  document.getElementById("rvShareBackdrop").classList.add("show");
+}
+
+function closeMovieShare() {
+  document.getElementById("rvShareBackdrop").classList.remove("show");
+}
+
+(function initMovieShareSheet() {
+  const backdrop = document.getElementById("rvShareBackdrop");
+  if (!backdrop) return;
+  backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closeMovieShare(); });
+  document.getElementById("rvShareClose").addEventListener("click", closeMovieShare);
+  document.getElementById("rvShareCopy").addEventListener("click", () => {
+    if (rvShareCurrent) rvCopyText(rvShareCurrent.url);
+    closeMovieShare();
+  });
+  document.getElementById("rvShareSend").addEventListener("click", () => {
+    if (rvShareCurrent) rvShareText(rvShareCurrent.title, rvShareCurrent.url);
+    closeMovieShare();
+  });
+})();
+
+// Deep link: the app calls window.rasvibeOpenMovieById("212401") after the home screen finishes loading.
+// The id waits here until the movie list is ready, then the movie plays like a card tap.
+window.__rvPendingMovieId = "";
+window.__rvHandledMovieIds = window.__rvHandledMovieIds || {};
+
+function rvNotifyDeepLinkHandled(id, found) {
+  try {
+    if (window.RasVibeApp && typeof window.RasVibeApp.deepLinkHandled === "function") {
+      window.RasVibeApp.deepLinkHandled(String(id), !!found);
+    }
+  } catch (e) {}
+}
+
+function processPendingMovieDeepLink() {
+  const id = window.__rvPendingMovieId;
+  if (!id) return;
+  if (!window.__rvMoviesReady && !window.__rvMoviesFailed) return;
+  window.__rvPendingMovieId = "";
+  window.__rvHandledMovieIds[id] = true;
+
+  const movie = window.__rvMoviesReady
+    ? allMovieItems.find(m => getMovieShareId(m) === id)
+    : null;
+  rvNotifyDeepLinkHandled(id, !!movie);
+
+  if (!movie) {
+    rvToast(window.__rvMoviesFailed ? "Movies could not be loaded" : "Movie not found");
+    return;
+  }
+  const links = parseVideoLinks(movie.link);
+  if (!links.length) {
+    rvToast("No valid video link for this movie");
+    return;
+  }
+  if (links.length === 1) {
+    selectMovie(movie, links[0]);
+  } else {
+    // Multi-link movie: show its watch options, like a card tap
+    let index = movies.indexOf(movie);
+    if (index < 0) {
+      movies = allMovieItems.slice();
+      index = movies.indexOf(movie);
+    }
+    openMovie(index);
+  }
+}
+
+window.rasvibeOpenMovieById = function (rawId) {
+  const id = String(rawId == null ? "" : rawId).trim();
+  if (!id) return "empty";
+  if (window.__rvHandledMovieIds[id] && !window.__rvPendingMovieId) {
+    rvNotifyDeepLinkHandled(id, true);
+    return "done";
+  }
+  window.__rvPendingMovieId = id;
+  processPendingMovieDeepLink();
+  return "queued";
+};
+
+// Opened in a normal browser with ?id=... (testing): play it once the list is ready
+(function () {
+  try {
+    const qid = new URLSearchParams(window.location.search).get("id");
+    if (qid && /^https?:$/.test(window.location.protocol)) window.rasvibeOpenMovieById(qid);
+  } catch (e) {}
+})();
 
 /* APPLY VIEW */
 
@@ -2659,13 +2930,18 @@ function buildMovieCard(movie, originalIndex) {
     }
   });
 
-  poster.append(img, overlay, play, favBtn);
+  poster.append(img, overlay, play);
 
-  // Single-link movie: details (i) button on the right corner opens the popup
+  // Action row above the title: favorite, details (single link) or N OPTIONS (multi-link), share
+  const actions = document.createElement("div");
+  actions.className = "movie-actions";
+  favBtn.className = "movie-act-btn poster-fav-btn" + (favOn ? " active" : "");
+  actions.appendChild(favBtn);
+
   if (links.length === 1) {
     const detailBtn = document.createElement("button");
     detailBtn.type = "button";
-    detailBtn.className = "poster-detail-btn";
+    detailBtn.className = "movie-act-btn poster-detail-btn";
     detailBtn.textContent = "i";
     detailBtn.title = "Details";
     detailBtn.setAttribute("aria-label", "Show details");
@@ -2674,14 +2950,34 @@ function buildMovieCard(movie, originalIndex) {
       e.preventDefault();
       openMovie(originalIndex);
     });
-    poster.appendChild(detailBtn);
+    actions.appendChild(detailBtn);
+  } else if (links.length > 1) {
+    const tag = document.createElement("button");
+    tag.type = "button";
+    tag.className = "movie-act-btn movie-options-chip";
+    tag.textContent = links.length + " OPTIONS";
+    tag.title = "Watch options";
+    tag.addEventListener("click", (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      openMovie(originalIndex);
+    });
+    actions.appendChild(tag);
   }
 
-  if (links.length > 1) {
-    const tag = document.createElement("div");
-    tag.className = "quality-tag";
-    tag.textContent = links.length + " OPTIONS";
-    poster.appendChild(tag);
+  if (getMovieShareId(movie)) {
+    const shareBtn = document.createElement("button");
+    shareBtn.type = "button";
+    shareBtn.className = "movie-act-btn movie-share-btn";
+    shareBtn.title = "Share";
+    shareBtn.setAttribute("aria-label", "Share movie link");
+    shareBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
+    shareBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      openMovieShare(movie);
+    });
+    actions.appendChild(shareBtn);
   }
 
   const info = document.createElement("div");
@@ -2699,7 +2995,7 @@ function buildMovieCard(movie, originalIndex) {
   date.className = "movie-date";
   date.textContent = movie.date || "Popular";
 
-  info.append(title, desc, date);
+  info.append(actions, title, desc, date);
   card.append(poster, info);
 
   card.addEventListener("click", () => {
@@ -2839,7 +3135,7 @@ function toggleMovieFavorite(movie) {
 function syncFavStars(key, isFav) {
   document.querySelectorAll(".poster-fav-btn").forEach(function(btn) {
     if (btn.getAttribute("data-fav-key") === key) {
-      btn.className = "poster-fav-btn" + (isFav ? " active" : "");
+      btn.className = (btn.classList.contains("movie-act-btn") ? "movie-act-btn " : "") + "poster-fav-btn" + (isFav ? " active" : "");
       btn.textContent = isFav ? "★" : "☆";
     }
   });

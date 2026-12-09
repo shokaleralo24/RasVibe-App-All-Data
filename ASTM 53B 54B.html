@@ -455,10 +455,12 @@ button:active {
 }
 </style>
 <script id="ras-theme-engine">
-/* RasVibe Light/Dark/Custom theme engine — follows the theme chosen in the RasVibe app */
+/* RasVibe Light/Dark/Custom theme engine v2 — follows the theme chosen in the RasVibe app (Custom = solid chosen color) */
 (function(){
-if(window.__rasTheme)return;
-var T=window.__rasTheme={native:null,mode:null,accent:null,accentHex:'',flip:false,srcHue:null};
+if(window.__rasTheme&&window.__rasTheme.v>=2)return;
+/* an older engine (from an old cached page) is switched off first */
+var OLD=window.__rasTheme;if(OLD){try{OLD.set(OLD.native||'dark','');}catch(e){}}
+var T=window.__rasTheme={v:2,native:null,mode:null,accent:null,accentHex:'',flip:false,solid:false,srcHue:null,base:null};
 var KEY='rasvibe_theme',AKEY='rasvibe_accent';
 var COLOR_RE=/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|\b(?:white|black)\b/gi;
 var PROP_RE=/color|background|border|outline|shadow|fill|stroke|^--/i;
@@ -475,10 +477,46 @@ function wantedAccent(){
   try{var s=localStorage.getItem(AKEY);if(s)return s;}catch(e){}
   return '';
 }
+/* Solid custom theme: the chosen color IS the page background; every other color is rebuilt from it */
 function setAccent(hex){
-  hex=(hex||'').trim();T.accentHex=hex;T.accent=null;
+  hex=(hex||'').trim();T.accentHex=hex;T.accent=null;T.base=null;
   if(!/^#[0-9a-fA-F]{6}$/.test(hex))return;
   var c=parse(hex),h=toHsl(c[0],c[1],c[2]);T.accent=[h[0],h[1]];
+  var dark=lum(c)<0.42,as=h[1]<0.08?h[1]:Math.max(0.55,h[1]);
+  var al=dark?Math.min(0.86,Math.max(0.55,Math.max(h[2]+0.38,0.66))):Math.min(0.45,Math.max(0.14,Math.min(h[2]-0.38,0.36)));
+  T.base={rgb:[c[0],c[1],c[2],1],h:h[0],s:h[1],l:h[2],dark:dark,text:dark?[255,255,255,1]:[15,23,42,1],ah:h[0],as:as,al:al};
+}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function blend(a,b,t){return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t,1];}
+function cRatio(a,b){var x=lum(a),y=lum(b);return(Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);}
+function textOnC(bg){return lum(bg)<0.42?[255,255,255,1]:[15,23,42,1];}
+function solidMap(c,role){
+  var B=T.base,a=c[3],r=Math.round(c[0]),g=Math.round(c[1]),b=Math.round(c[2]);
+  if(r===0&&g===0&&b===0)return c; /* video black, shadows and scrims stay black */
+  var hsl=toHsl(r,g,b),h=hsl[0]*360,s=hsl[1],l=hsl[2],o;
+  var src=T.srcHue==null?200:T.srcHue,grey=(r===g&&g===b)||s<0.10;
+  var nearSrc=hueDist(h,src)<=35,blue=h>=180&&h<=250;
+  if(!grey&&s>=0.45&&l>=0.2&&l<=0.85&&(nearSrc||(h>=185&&h<=245))){
+    o=fromHsl(B.ah,B.as,clamp(B.al+(l-0.6)*0.35,0.08,0.92));return[o[0],o[1],o[2],a];
+  }
+  if(grey||(s<0.45&&(blue||nearSrc))){
+    var darkNative=T.native!=='light',layer;
+    if(role==='bg')layer='bg';else if(role==='fg')layer='fg';
+    else layer=darkNative?(l<=0.5?'bg':'fg'):(l>=0.5?'bg':'fg');
+    if(layer==='bg'){
+      var d=darkNative?(l<=0.5?l-0.06:0.35):(l>=0.5?0.98-l:0.35);
+      var dir=B.l<=0.72?1:-1;
+      o=fromHsl(B.h,B.s,clamp(B.l+dir*d*0.9,0.02,0.98));return[o[0],o[1],o[2],a];
+    }
+    var f=darkNative?clamp((1-l)/0.5,0,1):clamp(l/0.5,0,1);
+    o=blend(B.text,B.rgb,f*0.42);return[o[0],o[1],o[2],a];
+  }
+  /* status colors (red / green / yellow ...): keep the hue, make them readable on the chosen color */
+  if(a>=0.47&&cRatio(c,B.rgb)<2.2){
+    var nl=B.dark?Math.max(l,Math.min(0.85,B.l+0.42)):Math.min(l,Math.max(0.18,B.l-0.42));
+    o=fromHsl(hsl[0],s,nl);return[o[0],o[1],o[2],a];
+  }
+  return c;
 }
 function hueDist(a,b){var d=Math.abs(a-b)%360;return d>180?360-d:d;}
 /* Finds the page's own main accent hue (red is skipped: it is kept for LIVE / error badges) */
@@ -498,21 +536,6 @@ function detectSrcHue(){
   if(best<0)return 200;
   var sx=0,sy=0;samples.forEach(function(hd){if(hueDist(hd,best*15+7.5)<=25){sx+=Math.cos(hd*Math.PI/180);sy+=Math.sin(hd*Math.PI/180);}});
   var a=Math.atan2(sy,sx)*180/Math.PI;return a<0?a+360:a;
-}
-/* Custom theme: the page's main accent family takes the chosen color, slate neutrals get a soft tint */
-function customize(c){
-  var r=Math.round(c[0]),g=Math.round(c[1]),b=Math.round(c[2]);
-  if(r===g&&g===b)return c;
-  var hsl=toHsl(r,g,b),h=hsl[0]*360,s=hsl[1],l=hsl[2],nh,ns;
-  var src=T.srcHue==null?200:T.srcHue,target=T.accent[0]*360;
-  if(s>=0.45&&l>=0.2&&l<=0.85&&(hueDist(h,src)<=35||(h>=185&&h<=245))){
-    var base=hueDist(h,src)<=35?src:215;
-    nh=target+((h-base+540)%360-180);ns=Math.min(1,s*T.accent[1]/0.9);
-  }else if(s<0.45&&h>=180&&h<=250){
-    nh=target;ns=Math.min(0.55,s*Math.min(1.2,0.35+T.accent[1]));
-  }else return c;
-  nh=((nh%360)+360)%360;
-  var o=fromHsl(nh/360,ns,l);return[o[0],o[1],o[2],c[3]];
 }
 function parse(t){
   t=t.toLowerCase();
@@ -544,7 +567,7 @@ function mapC(c,role){
   var a=c[3];if(a===0)return c;
   var r=Math.round(c[0]),g=Math.round(c[1]),b=Math.round(c[2]);
   if(r===0&&g===0&&b===0&&a<1)return c; /* shadows & dim layers stay dark */
-  if(T.accent){c=customize(c);r=Math.round(c[0]);g=Math.round(c[1]);b=Math.round(c[2]);}
+  if(T.base)return solidMap(c,role);
   if(!T.flip)return c;
   var hsl=toHsl(r,g,b),s=hsl[1],l=hsl[2],nl=l;
   role=role||'any';
@@ -601,7 +624,7 @@ function themeStyle(st){
   var keepAll=false,keepFg=false;
   if(bg&&bg[3]>0){
     var bl=toHsl(bg[0],bg[1],bg[2])[2];
-    if(T.flip&&T.mode==='light'&&bg[3]<0.8&&bl<0.12)keepAll=true; /* dark glass over images/video: keep as is */
+    if(((T.flip&&T.mode==='light')||(T.base&&!T.base.dark))&&bg[3]<0.8&&bl<0.12)keepAll=true; /* dark glass over images/video: keep as is */
     else if(bg[3]>=0.6){
       var nb=lum(mapC(bg,'bg'));
       if(nb<0.40)keepFg='light';
@@ -613,6 +636,13 @@ function themeStyle(st){
     var p=props[i],v=st.getPropertyValue(p);
     if(!v)continue;
     var role=roleOf(p),rv=role==='any'?v:resolveVars(v);
+    if(T.base&&role==='fg'&&bg&&bg[3]>=0.6){
+      /* solid theme: text on its own background must stay readable */
+      var mb=mapC(bg,'bg'),nv2=mapVal(rv,'fg'),fc2=firstColor(nv2);
+      if(fc2&&fc2[3]>0.3&&cRatio(fc2,mb)<3){var tc=textOnC(mb);nv2=nv2.replace(COLOR_RE,function(){return str([tc[0],tc[1],tc[2],fc2[3]]);});}
+      if(nv2!==v){var pr2=st.getPropertyPriority(p);changed.push([p,v,pr2]);try{st.setProperty(p,nv2,pr2);}catch(e){}}
+      continue;
+    }
     if(keepFg&&role==='fg'){
       var fc=firstColor(rv);
       if(fc){var fl=lum(fc);
@@ -673,7 +703,7 @@ function detectNative(){
     if(!rules)continue;
     for(var j=0;j<rules.length;j++){var r=rules[j];
       if(r.selectorText&&re.test(r.selectorText)&&r.style){
-        var c=firstColor(r.style.getPropertyValue('background-color'))||firstColor(r.style.getPropertyValue('background-image'));
+        var c=firstColor(r.style.getPropertyValue('background-color'))||firstColor(r.style.getPropertyValue('background-image'))||firstColor(r.style.getPropertyValue('background'));
         if(c&&c[3]>0.5)found=c;
       }}}
   if(!found&&document.body){var cs=getComputedStyle(document.body).backgroundColor;var c2=parse(cs||'');if(c2&&c2[3]>0.5)found=c2;}
@@ -684,8 +714,8 @@ function baseStyle(on){
   var el=document.getElementById('ras-theme-base');
   if(!on){if(el)el.parentNode.removeChild(el);document.documentElement.style.colorScheme='';return;}
   if(!el){el=document.createElement('style');el.id='ras-theme-base';(document.head||document.documentElement).insertBefore(el,(document.head||document.documentElement).firstChild);}
-  var bg=T.mode==='light'?'#f8fafc':str(mapC([255,255,255,1],'bg'));
-  var fg=T.mode==='light'?'#0f172a':str(mapC([17,24,39,1],'fg'));
+  var bg=T.base?str(T.base.rgb):(T.mode==='light'?'#f8fafc':str(mapC([255,255,255,1],'bg')));
+  var fg=T.base?str(T.base.text):(T.mode==='light'?'#0f172a':str(mapC([17,24,39,1],'fg')));
   el.textContent='html{background-color:'+bg+';color:'+fg+';}';
   document.documentElement.style.colorScheme=T.mode;
 }
@@ -722,14 +752,15 @@ function apply(){
   var w=T.wanted;
   if(T.active){T.active=false;restore();baseStyle(false);}
   if(!T.native)T.native=detectNative();
-  T.flip=!!w&&w!==T.native;
+  T.solid=!!T.base;
+  T.flip=!T.solid&&!!w&&w!==T.native;
   if(T.accent&&T.srcHue==null)T.srcHue=detectSrcHue();
-  var need=T.flip||!!T.accent;
+  var need=T.flip||T.solid;
   if(!need){T.mode=T.native;document.documentElement.setAttribute('data-ras-theme',T.native);return;}
-  T.mode=T.flip?w:T.native;T.active=true;
+  T.mode=T.solid?(T.base.dark?'dark':'light'):(T.flip?w:T.native);T.active=true;
   document.documentElement.setAttribute('data-ras-theme',T.mode);
   if(T.accent)document.documentElement.setAttribute('data-ras-accent',T.accentHex);else document.documentElement.removeAttribute('data-ras-accent');
-  themeSheets();if(T.flip)baseStyle(true);
+  themeSheets();if(T.flip||T.solid)baseStyle(true);
   if(document.body)themeTree(document.body);
   startObserver();
 }

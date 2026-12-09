@@ -2699,7 +2699,10 @@ function getMovieShareId(movie) {
 
 function buildMovieShareUrl(movie) {
   const id = getMovieShareId(movie);
-  return id ? MOVIE_SHARE_BASE + "?id=" + encodeURIComponent(id) : "";
+  if (!id) return "";
+  /* টাইটেল লিংকের সাথেই যায়, তাই শেয়ার পেজকে কোনো JSON লিস্ট লোড করতে হয় না */
+  const title = String((movie && movie.title) || "").replace(/\s+/g, " ").trim().slice(0, 150);
+  return MOVIE_SHARE_BASE + "?id=" + encodeURIComponent(id) + (title ? "&t=" + encodeURIComponent(title) : "");
 }
 
 let rvToastTimer = null;

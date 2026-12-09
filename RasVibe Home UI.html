@@ -2823,14 +2823,35 @@ function processPendingMovieDeepLink() {
   if (links.length === 1) {
     selectMovie(movie, links[0]);
   } else {
-    // Multi-link movie: show its watch options, like a card tap
-    let index = movies.indexOf(movie);
-    if (index < 0) {
-      movies = allMovieItems.slice();
-      index = movies.indexOf(movie);
-    }
-    openMovie(index);
+    playMovieAllLinks(movie, links);
   }
+}
+
+// Multi-link movie from a shared link: every episode/link shows as a button in the player
+// and the first one starts playing automatically
+function playMovieAllLinks(movie, links) {
+  const movieTitle = (movie.title || "").trim();
+  setActivePlayingTitle(movieTitle);
+  const first = parseVideoURL(links[0].rawUrl);
+  const linkList = links.map((l, i) => {
+    const label = String(l.label || ("Link " + (i + 1))).replace(/,\)|,,/g, " ").trim();
+    return label + ",," + parseVideoURL(l.rawUrl).videoUrl;
+  }).join(",)");
+  const payload = {
+    title: movieTitle,
+    thumbnail: cleanImageUrl(movie.img),
+    videoUrl: first.videoUrl,
+    isMovie: true,
+    rawLinks: String(movie.link || "").trim(),
+    links: linkList
+  };
+  try {
+    if (window.AppInventor && typeof window.AppInventor.setWebViewString === "function") {
+      window.AppInventor.setWebViewString(JSON.stringify(payload));
+    }
+  } catch (e) {}
+  window.dispatchEvent(new CustomEvent("movieSelected", { detail: payload }));
+  window.lastSelectedMovie = payload;
 }
 
 window.rasvibeOpenMovieById = function (rawId) {

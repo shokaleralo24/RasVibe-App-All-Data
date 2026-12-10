@@ -439,7 +439,8 @@
   gap:12px 6px;
 }
 /* গ্রিড ভিউ: দুই পাশের ফাঁকা জায়গা কার্ডগুলোর মাঝের ফাঁকের সমান (৬px), সব কার্ড সমান চওড়া */
-.movie-grid:not(.list-view) {margin-left:-6px;margin-right:-6px}
+/* body (10px) + .content (12px) প্যাডিং বাদ দিয়ে WebView-এর দুই কিনারায় ঠিক ৬px — কার্ডগুলোর মাঝের ফাঁকের সমান */
+.movie-grid:not(.list-view) {margin-left:-16px;margin-right:-16px}
 
 .movie-card {
   min-width:0;
@@ -633,13 +634,26 @@
 }
 .movie-act-btn:active {transform:scale(1.18)}
 .movie-act-btn svg {width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.movie-act-btn.poster-fav-btn {font-size:13px}
-.movie-act-btn.poster-fav-btn.active {color:#facc15;text-shadow:0 0 6px rgba(250,204,21,.8)}
-.movie-act-btn.poster-detail-btn {font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:700;font-size:12px}
+/* Favorite ও Details আইকন থিমের রঙ নেয় (Options চিপের মতো নীল টোন, যা থিম ইঞ্জিন Light/Dark/Custom অনুযায়ী বদলায়) */
+.movie-act-btn.poster-fav-btn {font-size:13px;color:#93c5fd}
+.movie-act-btn.poster-fav-btn.active {color:#60a5fa;text-shadow:0 0 6px rgba(96,165,250,.75)}
+.movie-act-btn.poster-detail-btn {font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:700;font-size:12px;color:#93c5fd}
 .movie-act-btn.poster-detail-btn:active {background:#2563eb;color:#ffffff}
 .movie-act-btn.movie-options-chip {font-size:8px;font-weight:700;letter-spacing:.3px;padding:0 7px;color:#93c5fd}
 .movie-act-btn.movie-share-btn {color:#34d399}
 .movie-act-btn.movie-share-btn:active {background:#059669;color:#ffffff}
+/* পুরনো কোণার (absolute, কালো) স্টাইল বাতিল: Favorite ও Details এখন Share-এর মতো থিম-রঙের পিল বাটন */
+.poster .movie-act-btn.poster-fav-btn,
+.poster .movie-act-btn.poster-detail-btn {
+  position:static;top:auto;left:auto;right:auto;
+  width:auto;height:22px;min-width:22px;padding:0 5px;
+  border:1px solid #29354a;border-radius:11px;
+  background:#1b2433;
+}
+.poster .movie-act-btn.poster-fav-btn:active {transform:scale(1.18);background:#2563eb;color:#ffffff}
+.poster .movie-act-btn.poster-detail-btn:active {transform:scale(1.18);background:#2563eb;color:#ffffff}
+.list-view .poster .movie-act-btn.poster-fav-btn,
+.list-view .poster .movie-act-btn.poster-detail-btn {width:auto;height:18px;min-width:18px;padding:0 3px;font-size:10px}
 .list-view .movie-actions {bottom:3px;gap:3px;padding:0 2px;min-height:18px}
 .list-view .movie-act-btn {height:18px;min-width:18px;font-size:10px;padding:0 3px}
 .list-view .movie-act-btn svg {width:10px;height:10px}

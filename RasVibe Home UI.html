@@ -2727,12 +2727,8 @@ function getMovieShareId(movie) {
 function buildMovieShareUrl(movie) {
   const id = getMovieShareId(movie);
   if (!id) return "";
-  /* টাইটেল লিংকের সাথেই যায়, তাই শেয়ার পেজকে কোনো JSON লিস্ট লোড করতে হয় না */
-  const title = String((movie && movie.title) || "").replace(/\s+/g, " ").trim().slice(0, 150);
-  /* পোস্টার ছবির ঠিকানাও লিংকে যায় (শুধু ছবি, কোনো ভিডিও লিংক নয়) */
-  const rawImg = String((movie && movie.img) || "").split("|")[0].trim();
-  const img = /^https?:\/\//i.test(rawImg) && !/\.(mp4|m3u8|mkv|avi|mov|webm|ts|flv|mpd)(\?|#|$)/i.test(rawImg) && rawImg.length <= 600 ? rawImg : "";
-  return MOVIE_SHARE_BASE + "?id=" + encodeURIComponent(id) + (title ? "&t=" + encodeURIComponent(title) : "") + (img ? "&p=" + encodeURIComponent(img) : "");
+  /* শুধু আইডি — নাম ও পোস্টার শেয়ার পেজ নিজেই api.rasvibe.xyz থেকে আনে, তাই লিংক ছোট থাকে */
+  return MOVIE_SHARE_BASE + "?id=" + encodeURIComponent(id);
 }
 
 let rvToastTimer = null;

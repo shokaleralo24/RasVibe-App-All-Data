@@ -402,6 +402,53 @@
             text-overflow: ellipsis;
         }
 
+
+        /* ===== Favorites & Downloads (TV) ===== */
+        .tv-page-head { display:flex; align-items:center; gap:18px; margin-bottom:22px; }
+        .tv-page-head .tv-section-title { margin:0; }
+        .tv-count { color: var(--text-secondary); font-size: 15px; }
+        .tv-pill-btn { margin-left:auto; padding:10px 20px; border-radius:999px; background: var(--surface-color); border:2px solid var(--card-border); color: var(--text-primary); font-weight:700; font-size:15px; cursor:pointer; transition: transform .15s; }
+        .tv-pill-btn:focus { transform: scale(1.06); border-color:#fff !important; background: var(--accent-color); }
+        .tv-sub-title { font-size:18px; font-weight:700; color: var(--text-secondary); margin: 6px 0 14px; }
+        .tv-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding: 9vh 20px; color: var(--text-secondary); }
+        .tv-empty .big { font-size: 64px; margin-bottom: 14px; opacity:.85; }
+        .tv-empty .t1 { font-size: 24px; font-weight: 800; color: var(--text-primary); margin-bottom: 8px; }
+        .tv-empty .t2 { font-size: 16px; max-width: 560px; line-height: 1.5; }
+        .fav-badge { display:none; position:absolute; top:8px; left:8px; z-index:3; width:28px; height:28px; border-radius:50%; background: rgba(239,68,68,.95); color:#fff; font-size:15px; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(0,0,0,.5); }
+        .is-fav .fav-badge { display:flex; }
+
+        .dl-list { display:flex; flex-direction:column; gap:14px; }
+        .dl-row { display:flex; align-items:center; gap:20px; padding:14px; border-radius:14px; background: var(--surface-color); border:2px solid var(--card-border); }
+        .dl-row.row-focus { border-color: rgba(255,255,255,.55); background: var(--surface-hover); }
+        .dl-thumb { width: 200px; aspect-ratio: 16/9; border-radius:10px; background:#0f172a center/cover no-repeat; flex:none; display:flex; align-items:center; justify-content:center; font-size:34px; color:#475569; overflow:hidden; }
+        .dl-main { flex:1; min-width:0; }
+        .dl-title { font-size:19px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:6px; }
+        .dl-status { font-size:14px; color: var(--text-secondary); margin-bottom:10px; }
+        .dl-status.ok { color:#34d399; } .dl-status.err { color:#f87171; } .dl-status.paused { color:#fbbf24; }
+        .dl-bar { height:8px; border-radius:6px; background: rgba(255,255,255,.08); overflow:hidden; }
+        .dl-bar > i { display:block; height:100%; width:0; background: linear-gradient(90deg, var(--accent-color), #22d3ee); transition: width .5s; }
+        .dl-actions { display:flex; gap:10px; flex:none; }
+        .dl-btn { min-width:120px; padding:12px 16px; border-radius:10px; text-align:center; font-weight:800; font-size:15px; background: rgba(255,255,255,.06); border:2px solid var(--card-border); color:#e2e8f0; transition: transform .15s; }
+        .dl-btn.primary { background: rgba(59,130,246,.22); color:#bfdbfe; }
+        .dl-btn.danger { background: rgba(239,68,68,.14); color:#fecaca; }
+        .dl-btn:focus { transform: scale(1.07); border-color:#fff !important; background: var(--accent-color); color:#fff; box-shadow: 0 0 18px var(--accent-glow); }
+        .dl-btn.danger:focus { background:#dc2626; box-shadow: 0 0 18px rgba(239,68,68,.6); }
+
+        .tv-modal-back { position:fixed; inset:0; background: rgba(2,6,23,.78); z-index:500; display:none; align-items:center; justify-content:center; }
+        .tv-modal-back.show { display:flex; }
+        .tv-modal { width: min(520px, 80vw); background: #111827; border:1px solid rgba(255,255,255,.12); border-radius:18px; padding:26px; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+        .tv-modal h3 { font-size:22px; margin-bottom:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .tv-modal p { color: var(--text-secondary); font-size:15px; margin-bottom:18px; line-height:1.45; }
+        .tv-modal .opt { display:flex; align-items:center; gap:14px; padding:14px 18px; margin-top:10px; border-radius:12px; background: rgba(255,255,255,.05); border:2px solid transparent; font-size:18px; font-weight:700; }
+        .tv-modal .opt:focus { background: var(--accent-color); border-color:#fff; transform: scale(1.03); }
+        .tv-modal .opt.danger:focus { background:#dc2626; }
+        .tv-modal .opt .ic { width:26px; text-align:center; }
+
+        .tv-hint { position:fixed; right:22px; bottom:16px; z-index:200; background: rgba(15,23,42,.88); border:1px solid rgba(255,255,255,.1); color:#cbd5e1; font-size:14px; padding:8px 14px; border-radius:999px; pointer-events:none; }
+        .tv-hint b { color:#fff; }
+        .tv-toast { position:fixed; left:50%; bottom:60px; transform:translateX(-50%) translateY(20px); z-index:600; background:#1e293b; color:#fff; padding:12px 22px; border-radius:12px; font-size:17px; font-weight:700; opacity:0; transition: all .25s; pointer-events:none; border:1px solid rgba(255,255,255,.12); }
+        .tv-toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
         /* D-PAD FOCUS HIGHLIGHT */
         .tv-focusable {
             outline: none;
@@ -528,6 +575,14 @@ setInterval(applyTheme, 3000);
                 <span class="icon">📺</span>
                 <span>Playlists</span>
             </div>
+            <div class="tv-nav-item tv-focusable" id="navFavorites" tabindex="0" data-view="favorites">
+                <span class="icon">❤️</span>
+                <span>Favorites</span>
+            </div>
+            <div class="tv-nav-item tv-focusable" id="navDownloads" tabindex="0" data-view="downloads">
+                <span class="icon">⬇️</span>
+                <span>Downloads</span>
+            </div>
             <div class="tv-nav-item tv-focusable" id="navMenu" tabindex="0" data-action="menu">
                 <span class="icon">☰</span>
                 <span>More</span>
@@ -627,7 +682,32 @@ setInterval(applyTheme, 3000);
             </div>
             <div class="tv-grid" id="channelsGrid"></div>
         </div>
+
+        <!-- VIEW: FAVORITES -->
+        <div id="viewFavorites" style="display: none;">
+            <div class="tv-page-head">
+                <h2 class="tv-section-title">❤️ Favorites</h2>
+                <span class="tv-count" id="favCount"></span>
+                <div class="tv-pill-btn tv-focusable" id="favClearBtn" tabindex="0">🗑 Clear all</div>
+            </div>
+            <div id="favBody"></div>
+        </div>
+
+        <!-- VIEW: DOWNLOADS -->
+        <div id="viewDownloads" style="display: none;">
+            <div class="tv-page-head">
+                <h2 class="tv-section-title">⬇️ Downloads</h2>
+                <span class="tv-count" id="dlCount"></span>
+            </div>
+            <div id="dlBody" class="dl-list"></div>
+        </div>
     </main>
+
+    <div class="tv-modal-back" id="tvModalBack">
+        <div class="tv-modal" id="tvModal"></div>
+    </div>
+    <div class="tv-hint" id="tvHint"><b>OK</b> Play &nbsp;•&nbsp; <b>Hold OK</b> / <b>Menu</b> Options (Favorite, Download)</div>
+    <div class="tv-toast" id="tvToast"></div>
 
     <script>
     (function(){
@@ -733,7 +813,12 @@ setInterval(applyTheme, 3000);
                 el.onclick = function(){ send(item.data); };
             }
             el.setAttribute("data-title", title);
-            el.innerHTML = (img ? '<img src="' + esc(img) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : "") +
+            el._tvItem = item; el._tvType = type;
+            if (type === "movie" || type === "channel") {
+                el.setAttribute("data-favkey", favKey(type, item));
+                if (isFav(type, item)) el.classList.add("is-fav");
+            }
+            el.innerHTML = '<span class="fav-badge">❤</span>' + (img ? '<img src="' + esc(img) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : "") +
                 (badge ? '<span class="badge">' + badge + '</span>' : "") +
                 '<div class="overlay"></div><div class="info"><div class="title">' + esc(title) + '</div><div class="sub">' + esc(sub) + '</div></div>';
             return el;
@@ -803,11 +888,17 @@ setInterval(applyTheme, 3000);
 
         // ---- Left rail views ----
         var navItems = Array.prototype.slice.call(document.querySelectorAll(".tv-nav-item"));
-        var VIEWS = { home: "viewHome", sports: "viewSports", movies: "viewMovies", channels: "viewChannels", playlists: "viewPlaylists" };
+        var VIEWS = { home: "viewHome", sports: "viewSports", movies: "viewMovies", channels: "viewChannels", playlists: "viewPlaylists", favorites: "viewFavorites", downloads: "viewDownloads" };
+        var currentView = "home";
         function switchView(name){
             navItems.forEach(function(n){ n.classList.toggle("active", n.getAttribute("data-view") === name); });
             Object.keys(VIEWS).forEach(function(k){ document.getElementById(VIEWS[k]).style.display = (k === name) ? "block" : "none"; });
             document.getElementById("tvContent").scrollTop = 0;
+            currentView = name;
+            lastContentFocus = null;
+            document.getElementById("tvHint").style.display = (name === "home" || name === "movies" || name === "channels") ? "block" : "none";
+            if (name === "favorites") { renderFavorites(); send("TV_GET_FAVS"); }
+            if (name === "downloads") startDownloadsPolling(); else stopDownloadsPolling();
         }
         navItems.forEach(function(item){
             item.onclick = function(){
@@ -823,6 +914,7 @@ setInterval(applyTheme, 3000);
             var r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0;
         }
         function candidates(inRail){
+            if (modalOpen()) return Array.prototype.slice.call(document.querySelectorAll("#tvModal .tv-focusable"));
             var sel = inRail ? ".tv-rail .tv-focusable" : ".tv-content-container .tv-focusable";
             return Array.prototype.slice.call(document.querySelectorAll(sel)).filter(visible);
         }
@@ -853,12 +945,36 @@ setInterval(applyTheme, 3000);
         document.addEventListener("focusin", function(e){
             if (e.target.closest && e.target.closest(".tv-content-container")) lastContentFocus = e.target;
         });
+        var okTimer = null, okLong = false, okDownEl = null;
+        function isOk(k){ return k === 13 || k === 23 || k === 66 || k === 160; }
         window.addEventListener("keydown", function(e){
             var k = e.keyCode, a = document.activeElement;
-            if (k === 13 || k === 23 || k === 66) { if (a && a.click && a !== document.body) { a.click(); e.preventDefault(); } return; }
+            if (isOk(k)) {
+                e.preventDefault();
+                if (e.repeat || okTimer) return;
+                okLong = false; okDownEl = a;
+                okTimer = setTimeout(function(){
+                    okTimer = null;
+                    if (okDownEl && okDownEl._tvItem && !modalOpen()) { okLong = true; openOptions(okDownEl); }
+                }, 650);
+                return;
+            }
+            if (k === 82 || k === 165 || k === 93) { // Menu / Info / context-menu key
+                e.preventDefault();
+                if (a && a._tvItem && !modalOpen()) openOptions(a);
+                return;
+            }
+            if (k === 27 || k === 8) { if (window.tvHandleBack()) e.preventDefault(); return; }
             var dir = { 37: "left", 38: "up", 39: "right", 40: "down" }[k];
             if (!dir) return;
             e.preventDefault();
+            if (modalOpen()) {
+                var opts = candidates(false);
+                var idx = opts.indexOf(a);
+                if (dir === "up") go(opts[Math.max(0, idx - 1)] || opts[0]);
+                else if (dir === "down") go(opts[Math.min(opts.length - 1, idx + 1)] || opts[0]);
+                return;
+            }
             if (!a || a === document.body || !a.classList.contains("tv-focusable")) { go(document.querySelector(".tv-nav-item.active")); return; }
             var inRail = !!a.closest(".tv-rail");
             if (inRail) {
@@ -876,6 +992,326 @@ setInterval(applyTheme, 3000);
             }
             go(next);
         });
+        window.addEventListener("keyup", function(e){
+            if (!isOk(e.keyCode)) return;
+            e.preventDefault();
+            var short = !!okTimer;
+            if (okTimer) { clearTimeout(okTimer); okTimer = null; }
+            if (short && !okLong) {
+                var a = document.activeElement;
+                if (a && a === okDownEl && a.click && a !== document.body) a.click();
+            }
+            okLong = false; okDownEl = null;
+        });
+
+        // ===================== Toast =====================
+        var toastTimer = null;
+        function toast(msg){
+            var t = document.getElementById("tvToast");
+            t.textContent = msg; t.classList.add("show");
+            clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2200);
+        }
+
+        // ===================== Options popup (D-pad friendly) =====================
+        var modalReturnFocus = null;
+        function modalOpen(){ return document.getElementById("tvModalBack").classList.contains("show"); }
+        function showModal(title, text, options){
+            var m = document.getElementById("tvModal");
+            if (!modalOpen()) modalReturnFocus = document.activeElement;
+            m.innerHTML = '<h3>' + esc(title) + '</h3>' + (text ? '<p>' + esc(text) + '</p>' : '');
+            options.forEach(function(o){
+                var b = document.createElement("div");
+                b.className = "opt tv-focusable" + (o.danger ? " danger" : "");
+                b.tabIndex = 0;
+                b.innerHTML = '<span class="ic">' + (o.icon || "") + '</span><span>' + esc(o.label) + '</span>';
+                b.onclick = function(){ if (!o.keepOpen) closeModal(); o.action && o.action(); };
+                m.appendChild(b);
+            });
+            document.getElementById("tvModalBack").classList.add("show");
+            var first = m.querySelector(".tv-focusable"); if (first) first.focus({ preventScroll: true });
+        }
+        function closeModal(){
+            document.getElementById("tvModalBack").classList.remove("show");
+            var r = modalReturnFocus; modalReturnFocus = null;
+            if (r && document.body.contains(r) && visible(r)) r.focus({ preventScroll: true });
+            else { var c = candidates(false)[0]; if (c) go(c); else go(document.querySelector(".tv-nav-item.active")); }
+        }
+        function directDownloadable(url){
+            var u = String(url || "").split("|")[0].toLowerCase();
+            return /^https?:\/\//.test(u) && u.indexOf(".m3u8") === -1 && u.indexOf(".mpd") === -1;
+        }
+        function startDownload(title, img, rawUrl){
+            send("TV_DOWNLOAD>" + JSON.stringify({ title: title, thumbnail: cleanImageUrl(img), url: parseVideoURL(rawUrl) }));
+            toast("⬇ Download started");
+        }
+        function openOptions(el){
+            var item = el._tvItem, type = el._tvType;
+            if (type === "movie") {
+                var title = item.title || "Movie";
+                var links = parseVideoLinks(item.link).filter(function(l){ return directDownloadable(l.rawUrl); });
+                var fav = isFav("movie", item);
+                var opts = [
+                    { icon: "▶", label: "Play", action: function(){ playMovie(item); } },
+                    { icon: fav ? "💔" : "❤", label: fav ? "Remove from Favorites" : "Add to Favorites", action: function(){ toggleFav("movie", item); } }
+                ];
+                if (links.length === 1) {
+                    opts.push({ icon: "⬇", label: "Download", action: function(){ startDownload(title, item.img, links[0].rawUrl); } });
+                } else if (links.length > 1) {
+                    opts.push({ icon: "⬇", label: "Download…", keepOpen: true, action: function(){
+                        showModal("Download: " + title, "Choose which link to download", links.map(function(l){
+                            return { icon: "⬇", label: l.label, action: function(){ startDownload(title + (l.label && l.label !== "Watch Now" ? " - " + l.label : ""), item.img, l.rawUrl); } };
+                        }).concat([{ icon: "✕", label: "Cancel", action: function(){} }]));
+                    } });
+                }
+                opts.push({ icon: "✕", label: "Cancel", action: function(){} });
+                showModal(title, item.details || item.date || "", opts);
+            } else if (type === "channel") {
+                var cf = isFav("channel", item);
+                showModal(item.title || "Channel", "24/7 Live", [
+                    { icon: "▶", label: "Play", action: function(){ playChannel(item); } },
+                    { icon: cf ? "💔" : "❤", label: cf ? "Remove from Favorites" : "Add to Favorites", action: function(){ toggleFav("channel", item); } },
+                    { icon: "✕", label: "Cancel", action: function(){} }
+                ]);
+            } else if (type === "fav") {
+                var it = item;
+                showModal(it.title || "Favorite", "", [
+                    { icon: "▶", label: "Play", action: function(){ playFav(it); } },
+                    { icon: "💔", label: "Remove from Favorites", danger: true, action: function(){ removeFav(it); } },
+                    { icon: "✕", label: "Cancel", action: function(){} }
+                ]);
+            } else if (type === "match" || type === "playlist") {
+                el.click();
+            }
+        }
+
+        // ===================== Favorites =====================
+        // Stored in the same format as the mobile app ({title, img, link, details, date}); channels add type:"channel".
+        var favs = [];
+        try { favs = JSON.parse(localStorage.getItem("rasvibe_fav_movies") || "[]") || []; } catch (e) { favs = []; }
+        if (!Array.isArray(favs)) favs = [];
+        function favKey(type, item){
+            if (type === "channel") return "ch|" + (item.title || "") + "|" + (item.link || "");
+            if (type === "fav") return (item.type === "channel" ? "ch|" : "mv|") + (item.title || "") + "|" + (item.link || "");
+            return "mv|" + (item.title || "") + "|" + (item.link || "");
+        }
+        function isFav(type, item){
+            if (!favs || !favs.length) return false;
+            var k = favKey(type, item);
+            for (var i = 0; i < favs.length; i++) if (favKey("fav", favs[i]) === k) return true;
+            return false;
+        }
+        function saveFavs(){
+            try { localStorage.setItem("rasvibe_fav_movies", JSON.stringify(favs)); } catch (e) {}
+            send("FAV_UPDATE>" + JSON.stringify(favs));
+            refreshFavBadges();
+            if (currentView === "favorites") renderFavorites();
+        }
+        function toggleFav(type, item){
+            var k = favKey(type, item);
+            var before = favs.length;
+            favs = favs.filter(function(f){ return favKey("fav", f) !== k; });
+            if (favs.length === before) {
+                var rec = type === "channel"
+                    ? { id: "ch_" + Date.now(), title: item.title || "", img: item.logo || "", link: item.link || "", details: "24/7 Live", type: "channel" }
+                    : { id: item.id || ("mv_" + Date.now()), title: item.title || "", img: item.img || "", link: item.link || "", details: item.details || "", date: item.date || "" };
+                favs.unshift(rec);
+                toast("❤ Added to Favorites");
+            } else {
+                toast("Removed from Favorites");
+            }
+            saveFavs();
+        }
+        function removeFav(it){
+            var k = favKey("fav", it);
+            favs = favs.filter(function(f){ return favKey("fav", f) !== k; });
+            toast("Removed from Favorites");
+            saveFavs();
+        }
+        function playFav(it){
+            if (it.type === "channel") playChannel({ title: it.title, logo: it.img, link: it.link });
+            else playMovie(it);
+        }
+        function refreshFavBadges(){
+            var keys = {}; favs.forEach(function(f){ keys[favKey("fav", f)] = 1; });
+            document.querySelectorAll("[data-favkey]").forEach(function(el){
+                el.classList.toggle("is-fav", !!keys[el.getAttribute("data-favkey")]);
+            });
+        }
+        function favCard(it){
+            var isCh = it.type === "channel";
+            var el = document.createElement("div");
+            el.tabIndex = 0;
+            el.className = (isCh ? "tv-card-landscape logo" : "tv-card-poster") + " tv-focusable is-fav";
+            el.setAttribute("data-title", it.title || "");
+            el.setAttribute("data-fkey", "fav:" + favKey("fav", it));
+            el._tvItem = it; el._tvType = "fav";
+            el.onclick = function(){ playFav(it); };
+            var img = cleanImageUrl(it.img);
+            el.innerHTML = '<span class="fav-badge">❤</span>' + (img ? '<img src="' + esc(img) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : "") +
+                '<div class="overlay"></div><div class="info"><div class="title">' + esc(it.title || "") + '</div><div class="sub">' + esc(isCh ? "24/7 Live" : (it.date || "")) + '</div></div>';
+            return el;
+        }
+        function renderFavorites(){
+            var body = document.getElementById("favBody");
+            var focusKey = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute("data-fkey");
+            var hadFocusInside = body.contains(document.activeElement);
+            var focusIndex = hadFocusInside ? Array.prototype.indexOf.call(body.querySelectorAll(".tv-focusable"), document.activeElement) : -1;
+            body.innerHTML = "";
+            document.getElementById("favCount").textContent = favs.length ? favs.length + " saved" : "";
+            document.getElementById("favClearBtn").style.display = favs.length ? "" : "none";
+            if (!favs.length) {
+                body.innerHTML = '<div class="tv-empty"><div class="big">❤️</div><div class="t1">No favorites yet</div><div class="t2">On any movie or TV channel, hold <b>OK</b> (or press <b>Menu</b>) and choose <b>Add to Favorites</b>.</div></div>';
+                if (hadFocusInside) go(document.querySelector(".tv-nav-item.active"));
+                return;
+            }
+            var movies = favs.filter(function(f){ return f.type !== "channel"; });
+            var chans = favs.filter(function(f){ return f.type === "channel"; });
+            function section(label, list, wide){
+                if (!list.length) return;
+                var t = document.createElement("div"); t.className = "tv-sub-title"; t.textContent = label + " (" + list.length + ")";
+                var g = document.createElement("div"); g.className = "tv-grid" + (wide ? " tv-grid-wide" : ""); g.style.marginBottom = "28px";
+                list.forEach(function(f){ g.appendChild(favCard(f)); });
+                body.appendChild(t); body.appendChild(g);
+            }
+            section("🎬 Movies & Series", movies, false);
+            section("📡 TV Channels", chans, true);
+            if (hadFocusInside) {
+                var all = body.querySelectorAll(".tv-focusable");
+                var target = null;
+                if (focusKey) all.forEach(function(el){ if (el.getAttribute("data-fkey") === focusKey) target = el; });
+                if (!target && all.length) target = all[Math.min(Math.max(focusIndex, 0), all.length - 1)];
+                if (target) go(target);
+            }
+        }
+        document.getElementById("favClearBtn").onclick = function(){
+            showModal("Clear all favorites?", "All " + favs.length + " saved items will be removed.", [
+                { icon: "🗑", label: "Yes, clear all", danger: true, action: function(){ favs = []; saveFavs(); toast("Favorites cleared"); go(document.querySelector(".tv-nav-item.active")); } },
+                { icon: "✕", label: "Cancel", action: function(){} }
+            ]);
+        };
+        window.tvReceiveFavorites = function(list){
+            if (!Array.isArray(list)) return;
+            favs = list;
+            try { localStorage.setItem("rasvibe_fav_movies", JSON.stringify(favs)); } catch (e) {}
+            refreshFavBadges();
+            if (currentView === "favorites") renderFavorites();
+        };
+
+        // ===================== Downloads =====================
+        var dlTimer = null, dlLastSig = "";
+        function startDownloadsPolling(){
+            stopDownloadsPolling();
+            document.getElementById("dlBody").innerHTML = '<div class="tv-empty"><div class="t2">Loading downloads…</div></div>';
+            dlLastSig = "";
+            send("TV_GET_DOWNLOADS");
+            dlTimer = setInterval(function(){ if (!modalOpen()) send("TV_GET_DOWNLOADS"); }, 1500);
+            if (!window.AppInventor && !window.CustomWebView) window.tvReceiveDownloads([], true);
+        }
+        function stopDownloadsPolling(){ if (dlTimer) { clearInterval(dlTimer); dlTimer = null; } }
+        function dlButtons(d){
+            if (d.state === "completed") return [["play", "▶ Play", "primary"], ["delete", "🗑 Delete", "danger"]];
+            if (d.state === "failed") return [["retry", "↻ Retry", "primary"], ["delete", "✕ Remove", "danger"]];
+            if (d.state === "downloading" || d.state === "queued") return [["pause", "❚❚ Pause", ""], ["delete", "✕ Cancel", "danger"]];
+            if (d.state === "removing") return [];
+            return [["resume", "▶ Resume", "primary"], ["delete", "✕ Cancel", "danger"]];
+        }
+        function dlStatusText(d){
+            if (d.state === "completed") return { t: "✓ Downloaded" + (d.size ? " • " + d.size : "") + " — ready to watch offline", c: "ok" };
+            if (d.state === "failed") return { t: "✕ Download failed", c: "err" };
+            if (d.state === "paused") return { t: "❚❚ Paused • " + d.percent + "%" + (d.size ? " • " + d.size : ""), c: "paused" };
+            if (d.state === "queued") return { t: "Waiting in queue…", c: "" };
+            if (d.state === "removing") return { t: "Removing…", c: "" };
+            return { t: d.status || ("Downloading • " + d.percent + "%"), c: "" };
+        }
+        function confirmDelete(d){
+            var done = d.state === "completed";
+            showModal(done ? "Delete this video?" : "Cancel this download?", d.title + (done ? " will be deleted from this device." : " will be stopped and removed."), [
+                { icon: "🗑", label: done ? "Delete" : "Yes, cancel", danger: true, action: function(){ send("TV_DL>delete>" + d.id); toast(done ? "Deleted" : "Download cancelled"); } },
+                { icon: "✕", label: "Keep it", action: function(){} }
+            ]);
+        }
+        window.tvReceiveDownloads = function(list, ready){
+            if (currentView !== "downloads") return;
+            var body = document.getElementById("dlBody");
+            if (!ready) { body.innerHTML = '<div class="tv-empty"><div class="t2">Loading downloads…</div></div>'; return; }
+            list = Array.isArray(list) ? list : [];
+            var done = list.filter(function(d){ return d.state === "completed"; }).length;
+            document.getElementById("dlCount").textContent = list.length ? (done + " ready • " + (list.length - done) + " in progress") : "";
+            var sig = list.map(function(d){ return d.id + ":" + d.state; }).join("|");
+            if (sig === dlLastSig && body.querySelector(".dl-row")) {
+                // Same rows: update progress text in place so the remote focus never jumps
+                list.forEach(function(d){
+                    var row = body.querySelector('[data-dlid="' + CSS.escape(d.id) + '"]'); if (!row) return;
+                    var st = dlStatusText(d), s = row.querySelector(".dl-status");
+                    s.textContent = st.t; s.className = "dl-status " + st.c;
+                    row.querySelector(".dl-bar > i").style.width = (d.state === "completed" ? 100 : d.percent) + "%";
+                });
+                return;
+            }
+            dlLastSig = sig;
+            var a = document.activeElement, focusKey = a && a.getAttribute && a.getAttribute("data-fkey");
+            var hadFocusInside = body.contains(a);
+            body.innerHTML = "";
+            if (!list.length) {
+                body.innerHTML = '<div class="tv-empty"><div class="big">⬇️</div><div class="t1">No downloads yet</div><div class="t2">On a movie, hold <b>OK</b> (or press <b>Menu</b>) and choose <b>Download</b>. Finished videos play here without internet.</div></div>';
+                if (hadFocusInside) go(document.querySelector(".tv-nav-item.active"));
+                return;
+            }
+            list.forEach(function(d){
+                var row = document.createElement("div");
+                row.className = "dl-row"; row.setAttribute("data-dlid", d.id);
+                var th = cleanImageUrl(d.thumb);
+                var st = dlStatusText(d);
+                row.innerHTML = '<div class="dl-thumb" style="' + (th ? "background-image:url('" + esc(th).replace(/'/g, "%27") + "')" : "") + '">' + (th ? "" : "🎬") + '</div>' +
+                    '<div class="dl-main"><div class="dl-title">' + esc(d.title) + '</div><div class="dl-status ' + st.c + '">' + esc(st.t) + '</div>' +
+                    '<div class="dl-bar"><i style="width:' + (d.state === "completed" ? 100 : d.percent) + '%"></i></div></div>';
+                var acts = document.createElement("div"); acts.className = "dl-actions";
+                dlButtons(d).forEach(function(b){
+                    var btn = document.createElement("div");
+                    btn.className = "dl-btn tv-focusable " + b[2]; btn.tabIndex = 0; btn.textContent = b[1];
+                    btn.setAttribute("data-fkey", d.id + "#" + b[0]);
+                    btn.onfocus = function(){ row.classList.add("row-focus"); };
+                    btn.onblur = function(){ row.classList.remove("row-focus"); };
+                    btn.onclick = function(){
+                        if (b[0] === "delete") confirmDelete(d);
+                        else send("TV_DL>" + b[0] + ">" + d.id);
+                    };
+                    acts.appendChild(btn);
+                });
+                row.appendChild(acts);
+                body.appendChild(row);
+            });
+            if (hadFocusInside || (a && a.closest && a.closest("#tvModal") === null && !a.closest(".tv-rail") && currentView === "downloads" && a === document.body)) {
+                var target = null, all = body.querySelectorAll(".tv-focusable");
+                if (focusKey) all.forEach(function(el){ if (el.getAttribute("data-fkey") === focusKey) target = el; });
+                if (!target && focusKey) { var id = focusKey.split("#")[0]; all.forEach(function(el){ if (!target && el.getAttribute("data-fkey").indexOf(id + "#") === 0) target = el; }); }
+                if (!target && all.length) target = all[0];
+                if (target) go(target);
+            }
+        };
+
+        // ===================== Called by the app =====================
+        window.tvOpenView = function(name){
+            if (!VIEWS[name]) return;
+            if (modalOpen()) closeModal();
+            switchView(name);
+            setTimeout(function(){
+                var c = candidates(false)[0];
+                go(c || document.querySelector(".tv-nav-item.active"));
+            }, 120);
+        };
+        // Back key: close popup -> go back to Home view -> let the app handle it (exit prompt)
+        window.tvHandleBack = function(){
+            if (modalOpen()) { closeModal(); return true; }
+            if (currentView !== "home") { switchView("home"); go(document.getElementById("navHome")); return true; }
+            var a = document.activeElement;
+            if (a && !a.closest(".tv-rail")) { go(document.getElementById("navHome")); return true; }
+            return false;
+        };
+        document.getElementById("tvModalBack").addEventListener("click", function(e){ if (e.target.id === "tvModalBack") closeModal(); });
+
+        send("TV_GET_FAVS");
+        refreshFavBadges();
 
         setTimeout(function(){ go(document.getElementById("heroBtn")); }, 600);
     })();

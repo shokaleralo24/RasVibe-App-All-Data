@@ -2850,9 +2850,13 @@ var loadMovies = function loadMovies() {
         });
         if (!validSources.length) throw new Error("All movie sources failed to load");
         var combined = [];
+        var seenMovieKeys = {};
         validSources.forEach(function (source) {
           source.data.forEach(function (item) {
             if (!item || typeof item.title !== "string" || typeof item.img !== "string" || typeof item.link !== "string") return;
+            var dedupeKey = item.id ? "id:" + item.id : "t:" + item.title.trim().toLowerCase();
+            if (seenMovieKeys[dedupeKey]) return;
+            seenMovieKeys[dedupeKey] = true;
             var movie = Object.assign({}, item);
             movie.img = cleanImageUrl(movie.img);
             movie._uploadedAt = parseMovieTimestamp(movie.date);
@@ -2994,7 +2998,10 @@ var loadMovieImage = function loadMovieImage(img, rawUrl) {
 
 
 
-var MOVIE_JSON_URLS = ["https://raw.githubusercontent.com/raselmia017/movie_capture/refs/heads/main/output_movies.json"];
+var MOVIE_JSON_URLS = ["https://raw.githubusercontent.com/raselmia017/movie_capture/refs/heads/main/output_movies.json",
+/* Backup: full catalogue snapshot, so the list never shrinks when the scraper has a bad run.
+   The live list above wins for any movie that is in both. */
+"https://raw.githubusercontent.com/shokaleralo24/RasVibe-App-All-Data/main/data/movies_backup.json"];
 
 // কনফিগারেশন: গ্রিডে প্রতি লাইনে কয়টি কার্ড দেখতে চান
 var gridColumns = 3;

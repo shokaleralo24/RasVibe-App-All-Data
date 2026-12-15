@@ -931,10 +931,26 @@ window.rasCacheSet = function (k, v) { try { localStorage.setItem(k, JSON.string
         setInterval(loadMatches, 5 * 60 * 1000);
 
         function loadMovies(){
-            window.rasFetchText("https://raw.githubusercontent.com/raselmia017/movie_capture/refs/heads/main/output_movies.json", { timeout: 45000, tries: 3 })
-                .then(function(text){
-                    var data = JSON.parse(text);
-                    allMovies = Array.isArray(data) ? data.filter(function(m){ return m && m.link; }) : [];
+            function getList(url){
+                return window.rasFetchText(url, { timeout: 45000, tries: 3 })
+                    .then(function(text){ var d = JSON.parse(text); return Array.isArray(d) ? d : []; })
+                    .catch(function(){ return null; });
+            }
+            /* live list + full backup snapshot; live wins for movies in both, so the list never shrinks */
+            Promise.all([
+                getList("https://raw.githubusercontent.com/raselmia017/movie_capture/refs/heads/main/output_movies.json"),
+                getList("https://raw.githubusercontent.com/shokaleralo24/RasVibe-App-All-Data/main/data/movies_backup.json")
+            ]).then(function(lists){
+                    if (!lists[0] && !lists[1]) throw new Error("all movie sources failed");
+                    var seen = {}, merged = [];
+                    [lists[0] || [], lists[1] || []].forEach(function(list){
+                        list.forEach(function(m){
+                            if (!m || !m.link) return;
+                            var k = m.id ? "id:" + m.id : "t:" + String(m.title || "").toLowerCase();
+                            if (seen[k]) return; seen[k] = true; merged.push(m);
+                        });
+                    });
+                    allMovies = merged;
                     fill("moviesRow", "movie", allMovies, 24);
                     moreMovies();
                     if (!currentHeroItem && allMovies.length) setHero(allMovies[0], "movie");

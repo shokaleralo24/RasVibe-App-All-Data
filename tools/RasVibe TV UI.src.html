@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RasVibe TV</title>
+    <style>
+        :root {
+            --bg-color: #090d16;
+            --surface-color: #121826;
+            --surface-hover: #1e293b;
+            --accent-color: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.6);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --card-border: rgba(255, 255, 255, 0.08);
+            --focus-ring: #60a5fa;
+            --rail-width: 220px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            outline: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+        }
+
+        /* LEFT RAIL NAVIGATION */
+        .tv-rail {
+            width: var(--rail-width);
+            height: 100vh;
+            background: linear-gradient(180deg, #0d1322 0%, #080c14 100%);
+            border-right: 1px solid var(--card-border);
+            display: flex;
+            flex-direction: column;
+            padding: 24px 16px;
+            z-index: 100;
+            flex-shrink: 0;
+            transition: width 0.25s ease;
+        }
+
+        .tv-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 12px;
+            margin-bottom: 28px;
+        }
+
+        .tv-brand-logo {
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 20px;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+        }
+
+        .tv-brand-text {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            background: linear-gradient(90deg, #60a5fa, #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .tv-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .tv-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid transparent;
+        }
+
+        .tv-nav-item .icon {
+            font-size: 18px;
+            width: 24px;
+            text-align: center;
+        }
+
+        .tv-nav-item:focus,
+        .tv-nav-item.focused {
+            background: var(--accent-color);
+            color: #ffffff;
+            border-color: #ffffff;
+            transform: translateX(4px) scale(1.03);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        .tv-nav-item.active:not(:focus) {
+            background: rgba(59, 130, 246, 0.15);
+            color: #93c5fd;
+            border-color: rgba(59, 130, 246, 0.4);
+        }
+
+        /* MAIN CONTENT AREA */
+        .tv-content-container {
+            flex: 1;
+            height: 100vh;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 24px 36px 60px 36px;
+            position: relative;
+            scroll-behavior: smooth;
+        }
+
+        .tv-content-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        .tv-content-container::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 3px;
+        }
+
+        /* HERO FEATURED BANNER */
+        .tv-hero {
+            position: relative;
+            width: 100%;
+            height: 280px;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 32px;
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            display: flex;
+            align-items: flex-end;
+            padding: 32px;
+            border: 2px solid var(--card-border);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+            transition: all 0.25s ease;
+        }
+
+        .tv-hero-bg {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            opacity: 0.45;
+            filter: blur(1px);
+        }
+
+        .tv-hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(0deg, #090d16 5%, rgba(9, 13, 22, 0.6) 50%, rgba(9, 13, 22, 0.1) 100%);
+        }
+
+        .tv-hero-info {
+            position: relative;
+            z-index: 2;
+            max-width: 650px;
+        }
+
+        .tv-hero-badge {
+            display: inline-block;
+            background: #ef4444;
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .tv-hero-title {
+            font-size: 26px;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 10px;
+            color: #ffffff;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+        }
+
+        .tv-hero-desc {
+            font-size: 13px;
+            color: #cbd5e1;
+            margin-bottom: 16px;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .tv-hero-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #ffffff;
+            color: #0f172a;
+            padding: 10px 22px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .tv-hero-btn:focus,
+        .tv-hero-btn.focused {
+            background: var(--accent-color);
+            color: #ffffff;
+            border-color: #ffffff;
+            transform: scale(1.06);
+            box-shadow: 0 0 25px var(--accent-glow);
+        }
+
+        /* ROWS & SECTIONS */
+        .tv-section {
+            margin-bottom: 34px;
+        }
+
+        .tv-section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .tv-section-title {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            color: #f1f5f9;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tv-row {
+            display: flex;
+            gap: 16px;
+            overflow-x: auto;
+            padding: 8px 4px 16px 4px;
+            scroll-behavior: smooth;
+        }
+
+        .tv-row::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* POSTER CARD (Movies - 2:3 Aspect Ratio) */
+        .tv-card-poster {
+            flex: 0 0 160px;
+            width: 160px;
+            height: 240px;
+            border-radius: 12px;
+            background: var(--surface-color);
+            border: 2px solid var(--card-border);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.2s, border-color 0.2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        .tv-card-poster img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            background: #1e293b;
+        }
+
+        .tv-card-poster .overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(0deg, rgba(10, 14, 23, 0.95) 0%, rgba(10, 14, 23, 0.4) 40%, transparent 80%);
+            z-index: 1;
+        }
+
+        .tv-card-poster .info {
+            position: relative;
+            z-index: 2;
+            padding: 10px;
+        }
+
+        .tv-card-poster .title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.3;
+        }
+
+        .tv-card-poster .sub {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* LANDSCAPE CARD (Sports / Live TV - 16:9 Aspect Ratio) */
+        .tv-card-landscape {
+            flex: 0 0 250px;
+            width: 250px;
+            height: 145px;
+            border-radius: 12px;
+            background: var(--surface-color);
+            border: 2px solid var(--card-border);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.2s, border-color 0.2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        .tv-card-landscape img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            background: #1e293b;
+        }
+
+        .tv-card-landscape .overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(0deg, rgba(10, 14, 23, 0.95) 0%, rgba(10, 14, 23, 0.4) 50%, transparent 100%);
+            z-index: 1;
+        }
+
+        .tv-card-landscape .info {
+            position: relative;
+            z-index: 2;
+            padding: 10px 12px;
+        }
+
+        .tv-card-landscape .badge {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: rgba(239, 68, 68, 0.9);
+            color: #fff;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            z-index: 2;
+        }
+
+        .tv-card-landscape .title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .tv-card-landscape .sub {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+
+        /* ===== Favorites & Downloads (TV) ===== */
+        .tv-page-head { display:flex; align-items:center; gap:18px; margin-bottom:22px; }
+        .tv-page-head .tv-section-title { margin:0; }
+        .tv-count { color: var(--text-secondary); font-size: 15px; }
+        .tv-pill-btn { margin-left:auto; padding:10px 20px; border-radius:999px; background: var(--surface-color); border:2px solid var(--card-border); color: var(--text-primary); font-weight:700; font-size:15px; cursor:pointer; transition: transform .15s; }
+        .tv-pill-btn:focus { transform: scale(1.06); border-color:#fff !important; background: var(--accent-color); }
+        .tv-sub-title { font-size:18px; font-weight:700; color: var(--text-secondary); margin: 6px 0 14px; }
+        .tv-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding: 9vh 20px; color: var(--text-secondary); }
+        .tv-empty .big { font-size: 64px; margin-bottom: 14px; opacity:.85; }
+        .tv-empty .t1 { font-size: 24px; font-weight: 800; color: var(--text-primary); margin-bottom: 8px; }
+        .tv-empty .t2 { font-size: 16px; max-width: 560px; line-height: 1.5; }
+        .fav-badge { display:none; position:absolute; top:8px; left:8px; z-index:3; width:28px; height:28px; border-radius:50%; background: rgba(239,68,68,.95); color:#fff; font-size:15px; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(0,0,0,.5); }
+        .is-fav .fav-badge { display:flex; }
+
+        .dl-list { display:flex; flex-direction:column; gap:14px; }
+        .dl-row { display:flex; align-items:center; gap:20px; padding:14px; border-radius:14px; background: var(--surface-color); border:2px solid var(--card-border); }
+        .dl-row.row-focus { border-color: rgba(255,255,255,.55); background: var(--surface-hover); }
+        .dl-thumb { width: 200px; aspect-ratio: 16/9; border-radius:10px; background:#0f172a center/cover no-repeat; flex:none; display:flex; align-items:center; justify-content:center; font-size:34px; color:#475569; overflow:hidden; }
+        .dl-main { flex:1; min-width:0; }
+        .dl-title { font-size:19px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:6px; }
+        .dl-status { font-size:14px; color: var(--text-secondary); margin-bottom:10px; }
+        .dl-status.ok { color:#34d399; } .dl-status.err { color:#f87171; } .dl-status.paused { color:#fbbf24; }
+        .dl-bar { height:8px; border-radius:6px; background: rgba(255,255,255,.08); overflow:hidden; }
+        .dl-bar > i { display:block; height:100%; width:0; background: linear-gradient(90deg, var(--accent-color), #22d3ee); transition: width .5s; }
+        .dl-actions { display:flex; gap:10px; flex:none; }
+        .dl-btn { min-width:120px; padding:12px 16px; border-radius:10px; text-align:center; font-weight:800; font-size:15px; background: rgba(255,255,255,.06); border:2px solid var(--card-border); color:#e2e8f0; transition: transform .15s; }
+        .dl-btn.primary { background: rgba(59,130,246,.22); color:#bfdbfe; }
+        .dl-btn.danger { background: rgba(239,68,68,.14); color:#fecaca; }
+        .dl-btn:focus { transform: scale(1.07); border-color:#fff !important; background: var(--accent-color); color:#fff; box-shadow: 0 0 18px var(--accent-glow); }
+        .dl-btn.danger:focus { background:#dc2626; box-shadow: 0 0 18px rgba(239,68,68,.6); }
+
+        .tv-modal-back { position:fixed; inset:0; background: rgba(2,6,23,.78); z-index:500; display:none; align-items:center; justify-content:center; }
+        .tv-modal-back.show { display:flex; }
+        .tv-modal { width: min(520px, 80vw); background: #111827; border:1px solid rgba(255,255,255,.12); border-radius:18px; padding:26px; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+        .tv-modal h3 { font-size:22px; margin-bottom:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .tv-modal p { color: var(--text-secondary); font-size:15px; margin-bottom:18px; line-height:1.45; }
+        .tv-modal .opt { display:flex; align-items:center; gap:14px; padding:14px 18px; margin-top:10px; border-radius:12px; background: rgba(255,255,255,.05); border:2px solid transparent; font-size:18px; font-weight:700; }
+        .tv-modal .opt:focus { background: var(--accent-color); border-color:#fff; transform: scale(1.03); }
+        .tv-modal .opt.danger:focus { background:#dc2626; }
+        .tv-modal .opt .ic { width:26px; text-align:center; }
+
+        .tv-hint { position:fixed; right:22px; bottom:16px; z-index:200; background: rgba(15,23,42,.88); border:1px solid rgba(255,255,255,.1); color:#cbd5e1; font-size:14px; padding:8px 14px; border-radius:999px; pointer-events:none; }
+        .tv-hint b { color:#fff; }
+        .tv-toast { position:fixed; left:50%; bottom:60px; transform:translateX(-50%) translateY(20px); z-index:600; background:#1e293b; color:#fff; padding:12px 22px; border-radius:12px; font-size:17px; font-weight:700; opacity:0; transition: all .25s; pointer-events:none; border:1px solid rgba(255,255,255,.12); }
+        .tv-toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+        /* D-PAD FOCUS HIGHLIGHT */
+        .tv-focusable {
+            outline: none;
+        }
+
+        .tv-focusable:focus,
+        .tv-focusable.focused {
+            transform: scale(1.08) translateY(-4px);
+            border-color: #ffffff !important;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7), 0 0 20px var(--accent-glow) !important;
+            z-index: 10;
+        }
+
+        /* GRID VIEW (For Movies / Sports Full Page) */
+        .tv-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 18px;
+            padding: 8px 4px 30px 4px;
+        }
+
+        .tv-grid-wide { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+        .tv-grid .tv-card-poster, .tv-grid .tv-card-landscape { width: 100%; flex: none; }
+        .tv-grid .tv-card-landscape { height: auto; aspect-ratio: 16 / 9; }
+        .tv-grid .tv-card-poster { height: auto; aspect-ratio: 2 / 3; }
+        .tv-card-landscape.logo img { object-fit: contain; padding: 18px 18px 40px; background: #0f172a; }
+        .tv-card-poster.playing::after, .tv-card-landscape.playing::after { content: "▶ Playing"; position: absolute; top: 8px; right: 8px; z-index: 3; background: var(--accent-color); color: #fff; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 4px; }
+
+        /* RESPONSIVE SCALING FOR LARGER TV SCREENS */
+        @media (min-width: 1440px) {
+            :root {
+                --rail-width: 250px;
+            }
+            .tv-card-poster {
+                flex: 0 0 180px;
+                width: 180px;
+                height: 270px;
+            }
+            .tv-card-landscape {
+                flex: 0 0 290px;
+                width: 290px;
+                height: 165px;
+            }
+            .tv-hero {
+                height: 320px;
+            }
+            .tv-hero-title {
+                font-size: 32px;
+            }
+        }
+
+        @media (min-width: 1920px) {
+            :root {
+                --rail-width: 280px;
+            }
+            .tv-card-poster {
+                flex: 0 0 210px;
+                width: 210px;
+                height: 315px;
+            }
+            .tv-card-landscape {
+                flex: 0 0 340px;
+                width: 340px;
+                height: 195px;
+            }
+            .tv-hero {
+                height: 360px;
+            }
+            .tv-hero-title {
+                font-size: 36px;
+            }
+            .tv-section-title {
+                font-size: 22px;
+            }
+        }
+            /* Older TV browsers: no aspect-ratio / flex gap / inset support */
+        .no-aspect .tv-grid .tv-card-landscape { height: 140px; }
+        .no-aspect .tv-grid .tv-card-poster { height: 240px; }
+        .tv-card-poster .overlay, .tv-card-landscape .overlay, .tv-card-landscape img { top: 0; right: 0; bottom: 0; left: 0; }
+        .no-flexgap .tv-row > * { margin-right: 20px; }
+        .no-grid .tv-grid { display: flex; flex-wrap: wrap; }
+        .no-grid .tv-grid > * { width: 160px !important; margin: 0 18px 18px 0; }
+        .no-grid .tv-grid-wide > * { width: 240px !important; }
+        .no-grid.no-aspect .tv-grid .tv-card-landscape { height: 135px; }
+</style>
+<script id="ras-theme-engine">
+(function(){
+if(window.__rasTheme&&window.__rasTheme.v>=2)return;
+var T=window.__rasTheme={v:2,native:null};
+function applyTheme(){
+  try{
+    if(window.RasThemeBridge&&RasThemeBridge.getAccent){
+      var a=String(RasThemeBridge.getAccent()||'');
+      if(a && /^#[0-9a-fA-F]{6}$/.test(a)){
+        document.documentElement.style.setProperty('--accent-color', a);
+        document.documentElement.style.setProperty('--focus-ring', a);
+      }
+    }
+  }catch(e){}
+}
+window.addEventListener('DOMContentLoaded', applyTheme);
+setInterval(applyTheme, 3000);
+})();
+</script>
+</head>
+<body>
+
+    <!-- LEFT RAIL NAVIGATION MENU -->
+    <nav class="tv-rail" id="tvRail">
+        <div class="tv-brand">
+            <div class="tv-brand-logo">R</div>
+            <div class="tv-brand-text">RasVibe TV</div>
+        </div>
+
+        <div class="tv-menu" id="tvMenu">
+            <div class="tv-nav-item tv-focusable active" id="navHome" tabindex="0" data-view="home">
+                <span class="icon">🏠</span>
+                <span>Home</span>
+            </div>
+            <div class="tv-nav-item tv-focusable" id="navSports" tabindex="0" data-view="sports">
+                <span class="icon">⚽</span>
+                <span>Live Sports</span>
+            </div>
+            <div class="tv-nav-item tv-focusable" id="navMovies" tabindex="0" data-view="movies">
+                <span class="icon">🎬</span>
+                <span>Movies</span>
+            </div>
+            <div class="tv-nav-item tv-focusable" id="navChannels" tabindex="0" data-view="channels">
+                <span class="icon">📡</span>
+                <span>Live TV</span>
+            </div>
+            <div class="tv-nav-item tv-focusable" id="navPlaylists" tabindex="0" data-view="playlists">
+                <span class="icon">📺</span>
+                <span>Playlists</span>
+            </div>
+            <div class="tv-nav-item tv-focusable" id="navFavorites" tabindex="0" data-view="favorites">
+                <span class="icon">❤️</span>
+                <span>Favorites</span>
+            </div>
+            <div class="tv-nav-item tv-focusable" id="navDownloads" tabindex="0" data-view="downloads">
+                <span class="icon">⬇️</span>
+                <span>Downloads</span>
+            </div>
+            <div class="tv-nav-item tv-focusable" id="navMenu" tabindex="0" data-action="menu">
+                <span class="icon">☰</span>
+                <span>More</span>
+            </div>
+            <div class="tv-nav-item tv-focusable" id="navSettings" tabindex="0" data-action="settings">
+                <span class="icon">⚙️</span>
+                <span>Settings</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- CONTENT CONTAINER -->
+    <main class="tv-content-container" id="tvContent">
+        <!-- VIEW: HOME -->
+        <div id="viewHome">
+            <!-- HERO FEATURED BANNER -->
+            <div class="tv-hero" id="heroBanner">
+                <div class="tv-hero-bg" id="heroBg"></div>
+                <div class="tv-hero-overlay"></div>
+                <div class="tv-hero-info">
+                    <span class="tv-hero-badge" id="heroBadge">FEATURED LIVE</span>
+                    <h1 class="tv-hero-title" id="heroTitle">Connecting Live Feeds...</h1>
+                    <p class="tv-hero-desc" id="heroDesc">Watch the highest quality live sports and blockbuster cinema directly on your Android TV.</p>
+                    <div class="tv-hero-btn tv-focusable" id="heroBtn" tabindex="0">
+                        <span>▶ Watch Now</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ROW: LIVE SPORTS -->
+            <section class="tv-section">
+                <div class="tv-section-header">
+                    <h2 class="tv-section-title">⚽ Live Sports & Tournaments</h2>
+                </div>
+                <div class="tv-row" id="sportsRow">
+                    <div style="padding: 20px; color: #64748b;">Loading live matches...</div>
+                </div>
+            </section>
+
+            <!-- ROW: POPULAR MOVIES -->
+            <section class="tv-section">
+                <div class="tv-section-header">
+                    <h2 class="tv-section-title">🎬 Blockbuster Cinema & Series</h2>
+                </div>
+                <div class="tv-row" id="moviesRow">
+                    <div style="padding: 20px; color: #64748b;">Loading movies...</div>
+                </div>
+            </section>
+
+            <!-- ROW: PLAYLISTS -->
+            <section class="tv-section">
+                <div class="tv-section-header">
+                    <h2 class="tv-section-title">📺 Playlists</h2>
+                </div>
+                <div class="tv-row" id="playlistsRow"></div>
+            </section>
+
+            <!-- ROW: POPULAR TV CHANNELS -->
+            <section class="tv-section">
+                <div class="tv-section-header">
+                    <h2 class="tv-section-title">📡 Featured TV Channels</h2>
+                </div>
+                <div class="tv-row" id="channelsRow">
+                    <!-- Populated dynamically -->
+                </div>
+            </section>
+        </div>
+
+        <!-- VIEW: PLAYLISTS ALL -->
+        <div id="viewPlaylists" style="display: none;">
+            <div class="tv-section-header">
+                <h2 class="tv-section-title">📺 Playlists</h2>
+            </div>
+            <div class="tv-grid tv-grid-wide" id="playlistsGrid"></div>
+        </div>
+
+        <!-- VIEW: SPORTS ALL -->
+        <div id="viewSports" style="display: none;">
+            <div class="tv-section-header">
+                <h2 class="tv-section-title">⚽ All Live Sports & Fixtures</h2>
+            </div>
+            <div class="tv-grid" id="sportsGrid"></div>
+        </div>
+
+        <!-- VIEW: MOVIES ALL -->
+        <div id="viewMovies" style="display: none;">
+            <div class="tv-section-header">
+                <h2 class="tv-section-title">🎬 All Movies & Web Series</h2>
+            </div>
+            <div class="tv-grid" id="moviesGrid"></div>
+        </div>
+
+        <!-- VIEW: CHANNELS ALL -->
+        <div id="viewChannels" style="display: none;">
+            <div class="tv-section-header">
+                <h2 class="tv-section-title">📡 24/7 Live Television Channels</h2>
+            </div>
+            <div class="tv-grid" id="channelsGrid"></div>
+        </div>
+
+        <!-- VIEW: FAVORITES -->
+        <div id="viewFavorites" style="display: none;">
+            <div class="tv-page-head">
+                <h2 class="tv-section-title">❤️ Favorites</h2>
+                <span class="tv-count" id="favCount"></span>
+                <div class="tv-pill-btn tv-focusable" id="favClearBtn" tabindex="0">🗑 Clear all</div>
+            </div>
+            <div id="favBody"></div>
+        </div>
+
+        <!-- VIEW: DOWNLOADS -->
+        <div id="viewDownloads" style="display: none;">
+            <div class="tv-page-head">
+                <h2 class="tv-section-title">⬇️ Downloads</h2>
+                <span class="tv-count" id="dlCount"></span>
+            </div>
+            <div id="dlBody" class="dl-list"></div>
+        </div>
+    </main>
+
+    <div class="tv-modal-back" id="tvModalBack">
+        <div class="tv-modal" id="tvModal"></div>
+    </div>
+    <div class="tv-hint" id="tvHint"><b>OK</b> Play &nbsp;•&nbsp; <b>Hold OK</b> / <b>Menu</b> Options (Favorite, Download)</div>
+    <div class="tv-toast" id="tvToast"></div>
+
+<script>
+/* RasVibe: reliable loading on every TV / phone — timeout, retries and last-good cache */
+window.rasFetchText = function (url, opts) {
+    opts = opts || {};
+    var timeout = opts.timeout || 12000, tries = opts.tries || 3, gap = opts.gap || 1500;
+    function once(u) {
+        return new Promise(function (resolve, reject) {
+            var done = false, xhr = new XMLHttpRequest();
+            var t = setTimeout(function () { if (done) return; done = true; try { xhr.abort(); } catch (e) {} reject(new Error('timeout')); }, timeout);
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState !== 4 || done) return;
+                done = true; clearTimeout(t);
+                if (xhr.status >= 200 && xhr.status < 300 && xhr.responseText) resolve(xhr.responseText);
+                else reject(new Error('http ' + xhr.status));
+            };
+            try { xhr.open('GET', u, true); xhr.send(); } catch (e) { done = true; clearTimeout(t); reject(e); }
+        });
+    }
+    return new Promise(function (resolve, reject) {
+        var n = 0;
+        (function next() {
+            n++;
+            var u = url + (n > 1 ? (url.indexOf('?') === -1 ? '?' : '&') + 'r=' + Date.now() : '');
+            once(u).then(resolve, function (err) {
+                if (n >= tries) reject(err); else setTimeout(next, gap * n);
+            });
+        })();
+    });
+};
+window.rasCacheGet = function (k) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } };
+window.rasCacheSet = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+</script>
+    <script>
+    (function(){
+        "use strict";
+        var LTV_CHANNELS = [{"title": "Willow HD", "logo": "https://mgpindia.com/wp-content/uploads/2021/10/willow-logo.jpg", "link": "https://tvsen7.aynaott.com/Sports1/index.m3u8"}, {"title": "T Sports", "logo": "https://www.tsports.com.bd/assets/upload/cover/cover_1606127688.jpg", "link": "https://playztv-apps.pages.dev/ptv-sports/index.m3u8"}, {"title": "A Sports", "logo": "https://thumb.wikimedia.org/wikipedia/en/thumb/0/0c/A_Sports_Logo.png/250px-A_Sports_Logo.png", "link": "https://playztv-apps.pages.dev/a-sports/index.m3u8"}, {"title": "Willow HD 2", "logo": "http://103.203.93.6/Kollywood%20(Tamil)/2014/Thegidi%20%202014%20%201CD%20%20MSK%20%20Xvid/4qgRM6XOk0cNVdeeNAHLbjhKdJ3.jpg", "link": "https://playztv-apps.pages.dev/unite8-sports-2/index.m3u8"}, {"title": "Ananda TV", "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Logo_of_Ananda_TV.svg/250px-Logo_of_Ananda_TV.svg.png", "link": "https://playztv-apps.pages.dev/ananda-tv/index.m3u8"}, {"title": "Asian TV", "logo": "https://thumb.wikimedia.org/wikipedia/en/thumb/f/fb/Asian_TV_Logo.svg/120px-Asian_TV_Logo.svg.png", "link": "https://playztv-apps.pages.dev/asian-tv/index.m3u8"}, {"title": "ATN Bangla", "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/ATN_Bangla_Logo_without_slogan.svg/250px-ATN_Bangla_Logo_without_slogan.svg.png", "link": "https://playztv-apps.pages.dev/atn-bangla/index.m3u8"}, {"title": "ATN News", "logo": "https://thumb.wikimedia.org/wikipedia/en/thumb/1/18/ATN_News_Logo_without_slogan.svg/250px-ATN_News_Logo_without_slogan.svg.png", "link": "https://playztv-apps.pages.dev/atn-news/index.m3u8"}, {"title": "Bijoy TV", "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Logo_of_Bijoy_TV.svg/250px-Logo_of_Bijoy_TV.svg.png", "link": "https://playztv-apps.pages.dev/bijoy-tv/index.m3u8"}, {"title": "Boishakhi TV", "logo": "https://thumb.wikimedia.org/wikipedia/en/thumb/c/c7/Boishakhi_TV_logo.svg/500px-Boishakhi_TV_logo.svg.png", "link": "https://playztv-apps.pages.dev/boishakhi-tv/index.m3u8"}, {"title": "BTV World", "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/%E0%A6%AC%E0%A6%BF%E0%A6%9F%E0%A6%BF%E0%A6%AD%E0%A6%BF_%E0%A6%93%E0%A6%AF%E0%A6%BC%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%B2%E0%A7%8D%E0%A6%A1_%E0%A6%B2%E0%A7%8B%E0%A6%97%E0%A7%8B.svg/250px-%E0%A6%AC%E0%A6%BF%E0%A6%9F%E0%A6%BF%E0%A6%AD%E0%A6%BF_%E0%A6%93%E0%A6%AF%E0%A6%BC%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%B2%E0%A7%8D%E0%A6%A1_%E0%A6%B2%E0%A7%8B%E0%A6%97%E0%A7%8B.svg.png", "link": "https://playztv-apps.pages.dev/btv-world/index.m3u8"}, {"title": "BTV", "logo": "https://thumb.wikimedia.org/wikipedia/en/thumb/0/02/Bangladesh_Television_Logo.svg/250px-Bangladesh_Television_Logo.svg.png", "link": "https://playztv-apps.pages.dev/btv/index.m3u8"}, {"title": "Channel 9", "logo": "https://thumb.wikimedia.org/wikipedia/en/thumb/f/ff/Channel9_bd.svg/250px-Channel9_bd.svg.png", "link": "https://playztv-apps.pages.dev/channel-9/index.m3u8"}, {"title": "Channel i", "logo": "https://thumb.wikimedia.org/wikipedia/en/thumb/8/88/Channel-i.svg/250px-Channel-i.svg.png", "link": "https://playztv-apps.pages.dev/channel-i/index.m3u8"}, {"title": "DBC News", "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/%E0%A6%A1%E0%A6%BF%E0%A6%AC%E0%A6%BF%E0%A6%B8%E0%A6%BF_%E0%A6%A8%E0%A6%BF%E0%A6%89%E0%A6%9C%E2%80%93%E0%A6%8F%E0%A6%B0_%E0%A6%B2%E0%A7%8B%E0%A6%97%E0%A7%8B.svg/250px-%E0%A6%A1%E0%A6%BF%E0%A6%AC%E0%A6%BF%E0%A6%B8%E0%A6%BF_%E0%A6%A8%E0%A6%BF%E0%A6%89%E0%A6%9C%E2%80%93%E0%A6%8F%E0%A6%B0_%E0%A6%B2%E0%A7%8B%E0%A6%97%E0%A7%8B.svg.png", "link": "https://playztv-apps.pages.dev/dbc-news/index.m3u8"}, {"title": "Desh TV", "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Logo_of_Desh_TV.svg/250px-Logo_of_Desh_TV.svg.png", "link": "https://playztv-apps.pages.dev/desh-tv/index.m3u8"}, {"title": "Duronto TV", "logo": "https://upload.wikimedia.org/wikipedia/en/d/d7/Duronto_TV_Logo.png", "link": "https://playztv-apps.pages.dev/duronto-tv/index.m3u8"}, {"title": "Ekattor TV", "logo": "https://thumb.wikimedia.org/wikipedia/en/thumb/5/57/Ekattor_TV_logo.svg/250px-Ekattor_TV_logo.svg.png", "link": "https://playztv-apps.pages.dev/ekattor-tv/index.m3u8"}, {"title": "Gazi TV", "logo": "https://thumb.wikimedia.org/wikipedia/en/thumb/f/f1/Logo_of_GTV_%28Bangladesh%29.svg/250px-Logo_of_GTV_%28Bangladesh%29.svg.png", "link": "https://playztv-apps.pages.dev/gazi_tv/index.m3u8"}, {"title": "Jamuna TV", "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Jamuna_TV_logo.svg/500px-Jamuna_TV_logo.svg.png", "link": "https://playztv-apps.pages.dev/jamuna-tv/index.m3u8"}, {"title": "Maasranga TV", "logo": "https://upload.wikimedia.org/wikipedia/en/3/39/Maasranga_Television_Logo.jpg", "link": "https://playztv-apps.pages.dev/maasranga-tv/index.m3u8"}, {"title": "My TV", "logo": "https://thumb.wikimedia.org/wikipedia/en/thumb/8/8b/Logo_of_My_TV_%28Bangladesh%29.svg/330px-Logo_of_My_TV_%28Bangladesh%29.svg.png", "link": "https://playztv-apps.pages.dev/my-tv/index.m3u8"}, {"title": "NTV", "logo": "https://thumb.wikimedia.org/wikipedia/en/thumb/e/ef/NTV_%28Bangladesh%29_logo.svg/250px-NTV_%28Bangladesh%29_logo.svg.png", "link": "https://playztv-apps.pages.dev/ntv/index.m3u8"}, {"title": "Zee Bangla", "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/%E0%A6%9C%E0%A6%BF_%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE_%E0%A7%A8%E0%A7%A6%E0%A7%A8%E0%A7%AB.svg/250px-%E0%A6%9C%E0%A6%BF_%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE_%E0%A7%A8%E0%A7%A6%E0%A7%A8%E0%A7%AB.svg.png", "link": "https://playztv-apps.pages.dev/zee-bangla/index.m3u8"}];
+        var PLAYLIST_TILES = [{"title": "Toffee", "img": "https://media.licdn.com/dms/image/v2/C560BAQH4VBSB9lGpTA/company-logo_200_200/company-logo_200_200/0/1630668356175?e=2147483647&v=beta&t=YHP4YFiZr_hR9Xyu8PlNcxfCbr1PTYjjqPw5zTzsyfU", "data": "https://Playlist>tv9.workerbot-tv9.workers.dev/toffee.m3u"}, {"title": "Mrgify", "img": "https://raw.githubusercontent.com/abusaeeidx/Mrgify-BDIX-IPTV/refs/heads/main/image/Picsart_25-11-23_23-36-41-742.png", "data": "https://Playlist>raw.githubusercontent.com/abusaeeidx/Mrgify-BDIX-IPTV/refs/heads/main/playlist.m3u"}, {"title": "CricHD", "img": "https://m.media-amazon.com/images/I/21h60OobgjL.jpg", "data": "https://Playlist>raw.githubusercontent.com/raselmia9/Crichd-Auto-Update/refs/heads/main/playlist.m3u"}, {"title": "Fancode", "img": "https://upload.wikimedia.org/wikipedia/en/thumb/6/6c/FanCode_logo.svg/500px-FanCode_logo.svg.png", "data": "https://Playlist>raw.githubusercontent.com/srhady/Fancode-bd/refs/heads/main/main_playlist.m3u"}, {"title": "SonyLiv", "img": "https://www.freelogovectors.net/wp-content/uploads/2021/12/sonyliv-logo-freelogovectors.net_.png", "data": "https://Playlist>raw.githubusercontent.com/srhady/SonyLiv/refs/heads/main/sonyliv_playlist.m3u"}, {"title": "Tapmad", "img": "https://raw.githubusercontent.com/shokaleralo24/RasVibe-App-All-Data/main/tapmad%20icon.png", "data": "https://Playlist>gist.githubusercontent.com/albatr0ssss/3cff7a26be49b1d352c15f615067e7cd/raw/tapmad_bd.m3u"}, {"title": "Willow Event", "img": "https://cdn-icons-png.flaticon.com/512/2921/2921226.png", "data": "https://Playlist>raw.githubusercontent.com/srhady/willow-event/refs/heads/main/live_sports.m3u"}, {"title": "iScreen", "img": "https://static.wikia.nocookie.net/etv-gspn-bangla/images/1/18/IScreen_logo.png/revision/latest/scale-to-width-down/837?cb=20231207080112", "data": "https://Playlist>raw.githubusercontent.com/raselmia9/My-all-Playlist/refs/heads/main/iScreen-Live-channel.m3u"}, {"title": "Bangla", "img": "https://flagcdn.com/bd.svg", "data": "https://Playlist>raw.githubusercontent.com/DrSujonPaul/Sujon/6dc6a1d4eaa20a9239ae27d8e0f00182b60eeb47/iptv"}, {"title": "Musics", "img": "https://cdn-icons-png.flaticon.com/512/651/651717.png", "data": "https://Playlist>raw.githubusercontent.com/DrSujonPaul/Sujon/6dc6a1d4eaa20a9239ae27d8e0f00182b60eeb47/iptv"}];
+        var currentHeroItem = null, currentHeroType = "";
+
+        function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+        function cleanImageUrl(raw){
+            if (!raw || typeof raw !== "string") return "";
+            var t = raw.trim(); if (!t) return "";
+            try { return new URL(t, document.baseURI).href; } catch (e) { return t.replace(/[\s\u00A0]/g, "%20"); }
+        }
+        function send(out){
+            try {
+                if (window.AppInventor && window.AppInventor.setWebViewString) window.AppInventor.setWebViewString(out);
+                else if (window.CustomWebView && window.CustomWebView.setWebViewString) window.CustomWebView.setWebViewString(out);
+            } catch (e) {}
+        }
+        // Same link rules as the mobile page: "Label,,url,)Label,,url" or a single url; headers after |
+        function parseVideoLinks(raw){
+            if (!raw || typeof raw !== "string") return [];
+            var input = raw.trim(); if (!input) return [];
+            var out = [];
+            input.split(/\s*,\s*\)\s*/).forEach(function(part, i){
+                part = part.trim(); if (!part) return;
+                var sep = part.indexOf(",,");
+                if (sep !== -1) {
+                    var label = part.substring(0, sep).trim(), url = part.substring(sep + 2).trim();
+                    if (/^https?:\/\//i.test(url)) out.push({ label: label || ("Link " + (i + 1)), rawUrl: url });
+                } else if (/^https?:\/\//i.test(part)) out.push({ label: "Watch Now", rawUrl: part });
+            });
+            if (!out.length && /^https?:\/\//i.test(input)) out.push({ label: "Watch Now", rawUrl: input });
+            return out;
+        }
+        function parseVideoURL(raw){
+            var parts = String(raw || "").split("|").map(function(p){ return p.trim(); }).filter(Boolean);
+            var headers = parts.slice(1).join("&");
+            return headers ? parts[0] + "|" + headers : (parts[0] || "");
+        }
+        function markPlaying(title){
+            document.querySelectorAll(".playing").forEach(function(el){ el.classList.remove("playing"); });
+            if (!title) return;
+            document.querySelectorAll("[data-title]").forEach(function(el){ if (el.getAttribute("data-title") === title) el.classList.add("playing"); });
+        }
+        window.setExternalActivePlayingTitle = markPlaying;
+
+        function playMovie(m){
+            var links = parseVideoLinks(m.link);
+            if (!links.length) return;
+            var title = (m.title || "").trim();
+            var payload = { title: title, thumbnail: cleanImageUrl(m.img), videoUrl: parseVideoURL(links[0].rawUrl), isMovie: true, rawLinks: String(m.link || "").trim() };
+            if (links.length > 1) {
+                payload.links = links.map(function(l, i){
+                    return String(l.label || ("Link " + (i + 1))).replace(/,\)|,,/g, " ").trim() + ",," + parseVideoURL(l.rawUrl);
+                }).join(",)");
+            }
+            markPlaying(title);
+            send(JSON.stringify(payload));
+        }
+        function matchTitle(m){
+            return (m.team1Title && m.team2Title) ? (m.team1Title + " vs " + m.team2Title) : (m.eventTitle || "Live Match");
+        }
+        function playMatch(m){
+            var raw = String(m.streamLink || "").trim(); if (!raw) return;
+            if (raw.indexOf("Playlist>") !== -1) { send(raw); return; }
+            var title = matchTitle(m);
+            var payload = { title: title, thumbnail: m.team1Logo || "" };
+            if (raw.indexOf(",,") !== -1) payload.links = raw; else payload.videoUrl = raw;
+            markPlaying(title);
+            send(JSON.stringify(payload));
+        }
+        function playChannel(c){
+            if (!c.link) return;
+            markPlaying(c.title);
+            send(JSON.stringify({ title: c.title || "", thumbnail: c.logo || "", videoUrl: c.link }));
+        }
+
+        function card(type, item){
+            var el = document.createElement("div");
+            el.tabIndex = 0;
+            var title, sub, img, badge = "";
+            if (type === "movie") {
+                el.className = "tv-card-poster tv-focusable";
+                title = item.title || "Movie"; sub = item.date || ""; img = cleanImageUrl(item.img);
+                el.onclick = function(){ playMovie(item); };
+                el.onfocus = function(){ setHero(item, "movie"); };
+            } else if (type === "match") {
+                el.className = "tv-card-landscape tv-focusable";
+                title = matchTitle(item); sub = (item.eventTitle || "") + (item.matchTime ? " • " + item.matchTime : "");
+                img = item.team1Logo || item.team2Logo || ""; badge = "LIVE";
+                el.classList.add("logo");
+                el.onclick = function(){ playMatch(item); };
+                el.onfocus = function(){ setHero(item, "match"); };
+            } else if (type === "channel") {
+                el.className = "tv-card-landscape tv-focusable logo";
+                title = item.title || "Channel"; sub = "24/7 Live"; img = item.logo || "";
+                el.onclick = function(){ playChannel(item); };
+            } else {
+                el.className = "tv-card-landscape tv-focusable logo";
+                title = item.title; sub = "Playlist"; img = item.img;
+                el.onclick = function(){ send(item.data); };
+            }
+            el.setAttribute("data-title", title);
+            el._tvItem = item; el._tvType = type;
+            if (type === "movie" || type === "channel") {
+                el.setAttribute("data-favkey", favKey(type, item));
+                if (isFav(type, item)) el.classList.add("is-fav");
+            }
+            el.innerHTML = '<span class="fav-badge">❤</span>' + (img ? '<img src="' + esc(img) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : "") +
+                (badge ? '<span class="badge">' + badge + '</span>' : "") +
+                '<div class="overlay"></div><div class="info"><div class="title">' + esc(title) + '</div><div class="sub">' + esc(sub) + '</div></div>';
+            return el;
+        }
+        function fill(id, type, list, limit){
+            var box = document.getElementById(id); if (!box) return;
+            box.innerHTML = "";
+            if (!list.length) { box.innerHTML = '<div style="padding:20px;color:#64748b;">Nothing to show right now</div>'; return; }
+            var frag = document.createDocumentFragment();
+            (limit ? list.slice(0, limit) : list).forEach(function(it){ frag.appendChild(card(type, it)); });
+            box.appendChild(frag);
+        }
+
+        function setHero(item, type){
+            currentHeroItem = item; currentHeroType = type;
+            var bg = document.getElementById("heroBg"), badge = document.getElementById("heroBadge");
+            var t = document.getElementById("heroTitle"), d = document.getElementById("heroDesc");
+            if (type === "match") {
+                badge.textContent = "LIVE MATCH"; badge.style.background = "#ef4444";
+                t.textContent = matchTitle(item);
+                d.textContent = (item.eventTitle || "") + (item.matchTime ? " • " + item.matchTime : "");
+                bg.style.backgroundImage = item.team1Logo ? "url('" + item.team1Logo + "')" : "";
+            } else {
+                badge.textContent = "MOVIE"; badge.style.background = "#2563eb";
+                t.textContent = item.title || "";
+                d.textContent = item.details || item.date || "";
+                var im = cleanImageUrl(item.img);
+                bg.style.backgroundImage = im ? "url('" + im.replace(/'/g, "%27") + "')" : "";
+            }
+        }
+        document.getElementById("heroBtn").onclick = function(){
+            if (!currentHeroItem) return;
+            if (currentHeroType === "match") playMatch(currentHeroItem); else playMovie(currentHeroItem);
+        };
+
+        // Movies grid is large (10k+), so the full page renders in batches as focus moves down
+        var allMovies = [], moviesShown = 0;
+        function moreMovies(){
+            var g = document.getElementById("moviesGrid"), frag = document.createDocumentFragment();
+            allMovies.slice(moviesShown, moviesShown + 60).forEach(function(m){ frag.appendChild(card("movie", m)); });
+            moviesShown = Math.min(allMovies.length, moviesShown + 60);
+            g.appendChild(frag);
+        }
+
+        var matchesShown = false;
+        function showMatches(data){
+            var list = Array.isArray(data) ? data.filter(function(m){ return m && m.streamLink; }) : [];
+            list.sort(function(a, b){ return (b.isHot === "True") - (a.isHot === "True"); });
+            var a = document.activeElement, inSports = a && a.closest && (a.closest("#sportsRow") || a.closest("#sportsGrid"));
+            if (matchesShown && inSports) return;   // never redraw the row under the remote
+            fill("sportsRow", "match", list, 20); fill("sportsGrid", "match", list);
+            if (list.length && (!currentHeroItem || currentHeroType === "match")) setHero(list[0], "match");
+            matchesShown = true;
+        }
+        var cachedM = window.rasCacheGet("ras_live_matches");
+        if (Array.isArray(cachedM) && cachedM.length) showMatches(cachedM);
+        function loadMatches(){
+            window.rasFetchText("https://raw.githubusercontent.com/raselmia017/Event_match/refs/heads/main/matches.json", { timeout: 15000, tries: 3 })
+                .then(function(text){ var data = JSON.parse(text); showMatches(data); if (Array.isArray(data) && data.length) window.rasCacheSet("ras_live_matches", data); })
+                .catch(function(){
+                    if (matchesShown) return;
+                    var box = document.getElementById("sportsRow");
+                    box.innerHTML = '<div class="tv-card-landscape tv-focusable logo" tabindex="0" id="sportsRetry"><div class="info"><div class="title">↻ Could not load matches — press OK to retry</div></div></div>';
+                    document.getElementById("sportsRetry").onclick = function(){ box.innerHTML = '<div style="padding:20px;color:#64748b;">Loading live matches...</div>'; loadMatches(); };
+                    setTimeout(function(){ if (!matchesShown) loadMatches(); }, 20000);
+                });
+        }
+        loadMatches();
+        setInterval(loadMatches, 5 * 60 * 1000);
+
+        function loadMovies(){
+            window.rasFetchText("https://raw.githubusercontent.com/raselmia017/movie_capture/refs/heads/main/output_movies.json", { timeout: 45000, tries: 3 })
+                .then(function(text){
+                    var data = JSON.parse(text);
+                    allMovies = Array.isArray(data) ? data.filter(function(m){ return m && m.link; }) : [];
+                    fill("moviesRow", "movie", allMovies, 24);
+                    moreMovies();
+                    if (!currentHeroItem && allMovies.length) setHero(allMovies[0], "movie");
+                })
+                .catch(function(){
+                    var box = document.getElementById("moviesRow");
+                    box.innerHTML = '<div class="tv-card-landscape tv-focusable logo" tabindex="0" id="moviesRetry"><div class="info"><div class="title">↻ Could not load movies — press OK to retry</div></div></div>';
+                    document.getElementById("moviesRetry").onclick = function(){ box.innerHTML = '<div style="padding:20px;color:#64748b;">Loading movies...</div>'; loadMovies(); };
+                });
+        }
+        loadMovies();
+
+        fill("channelsRow", "channel", LTV_CHANNELS); fill("channelsGrid", "channel", LTV_CHANNELS);
+        fill("playlistsRow", "playlist", PLAYLIST_TILES); fill("playlistsGrid", "playlist", PLAYLIST_TILES);
+
+        // ---- Left rail views ----
+        var navItems = Array.prototype.slice.call(document.querySelectorAll(".tv-nav-item"));
+        var VIEWS = { home: "viewHome", sports: "viewSports", movies: "viewMovies", channels: "viewChannels", playlists: "viewPlaylists", favorites: "viewFavorites", downloads: "viewDownloads" };
+        var currentView = "home";
+        function switchView(name){
+            navItems.forEach(function(n){ n.classList.toggle("active", n.getAttribute("data-view") === name); });
+            Object.keys(VIEWS).forEach(function(k){ document.getElementById(VIEWS[k]).style.display = (k === name) ? "block" : "none"; });
+            document.getElementById("tvContent").scrollTop = 0;
+            currentView = name;
+            lastContentFocus = null;
+            document.getElementById("tvHint").style.display = (name === "home" || name === "movies" || name === "channels") ? "block" : "none";
+            if (name === "favorites") { renderFavorites(); send("TV_GET_FAVS"); }
+            if (name === "downloads") startDownloadsPolling(); else stopDownloadsPolling();
+        }
+        navItems.forEach(function(item){
+            item.onclick = function(){
+                if (item.getAttribute("data-action") === "settings") { send("OPEN_SETTINGS"); return; }
+                if (item.getAttribute("data-action") === "menu") { send("OPEN_MENU"); return; }
+                var v = item.getAttribute("data-view"); if (v) switchView(v);
+            };
+        });
+
+        // ---- Remote (D-pad) navigation: move to the nearest visible item in the pressed direction ----
+        function visible(el){
+            if (!el.offsetParent && el.style.position !== "fixed") return false;
+            var r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0;
+        }
+        function candidates(inRail){
+            if (modalOpen()) return Array.prototype.slice.call(document.querySelectorAll("#tvModal .tv-focusable"));
+            var sel = inRail ? ".tv-rail .tv-focusable" : ".tv-content-container .tv-focusable";
+            return Array.prototype.slice.call(document.querySelectorAll(sel)).filter(visible);
+        }
+        function nearest(from, dir, list){
+            var a = from.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+            var best = null, bestScore = Infinity;
+            list.forEach(function(el){
+                if (el === from) return;
+                var b = el.getBoundingClientRect(), bx = b.left + b.width / 2, by = b.top + b.height / 2;
+                var dx = bx - ax, dy = by - ay, main, cross;
+                if (dir === "left")  { if (b.right > a.left + 2) return; main = -dx; cross = Math.abs(dy); }
+                if (dir === "right") { if (b.left < a.right - 2) return; main = dx;  cross = Math.abs(dy); }
+                if (dir === "up")    { if (b.bottom > a.top + 2) return; main = -dy; cross = Math.abs(dx); }
+                if (dir === "down")  { if (b.top < a.bottom - 2) return; main = dy;  cross = Math.abs(dx); }
+                // Rows stay on their own line: sideways moves weigh vertical drift heavily
+                var score = (dir === "left" || dir === "right") ? main + cross * 4 : main + cross * 0.6;
+                if (score < bestScore) { bestScore = score; best = el; }
+            });
+            return best;
+        }
+        function go(el){
+            if (!el) return false;
+            el.focus({ preventScroll: true });
+            el.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+            return true;
+        }
+        var lastContentFocus = null;
+        document.addEventListener("focusin", function(e){
+            if (e.target.closest && e.target.closest(".tv-content-container")) lastContentFocus = e.target;
+        });
+        var okTimer = null, okLong = false, okDownEl = null;
+        function isOk(k){ return k === 13 || k === 23 || k === 66 || k === 160; }
+        window.addEventListener("keydown", function(e){
+            var k = e.keyCode, a = document.activeElement;
+            if (isOk(k)) {
+                e.preventDefault();
+                if (e.repeat || okTimer) return;
+                okLong = false; okDownEl = a;
+                okTimer = setTimeout(function(){
+                    okTimer = null;
+                    if (okDownEl && okDownEl._tvItem && !modalOpen()) { okLong = true; openOptions(okDownEl); }
+                }, 650);
+                return;
+            }
+            if (k === 82 || k === 165 || k === 93) { // Menu / Info / context-menu key
+                e.preventDefault();
+                if (a && a._tvItem && !modalOpen()) openOptions(a);
+                return;
+            }
+            if (k === 27 || k === 8) { if (window.tvHandleBack()) e.preventDefault(); return; }
+            var dir = { 37: "left", 38: "up", 39: "right", 40: "down" }[k];
+            if (!dir) return;
+            e.preventDefault();
+            if (modalOpen()) {
+                var opts = candidates(false);
+                var idx = opts.indexOf(a);
+                if (dir === "up") go(opts[Math.max(0, idx - 1)] || opts[0]);
+                else if (dir === "down") go(opts[Math.min(opts.length - 1, idx + 1)] || opts[0]);
+                return;
+            }
+            if (!a || a === document.body || !a.classList.contains("tv-focusable")) { go(document.querySelector(".tv-nav-item.active")); return; }
+            var inRail = !!a.closest(".tv-rail");
+            if (inRail) {
+                if (dir === "right") {
+                    var target = (lastContentFocus && visible(lastContentFocus)) ? lastContentFocus : candidates(false)[0];
+                    go(target); return;
+                }
+                if (dir === "left") return;
+                go(nearest(a, dir, candidates(true))); return;
+            }
+            var next = nearest(a, dir, candidates(false));
+            if (!next && dir === "left") { go(document.querySelector(".tv-nav-item.active")); return; }
+            if (!next && dir === "down" && document.getElementById("viewMovies").style.display !== "none" && moviesShown < allMovies.length) {
+                moreMovies(); next = nearest(a, dir, candidates(false));
+            }
+            go(next);
+        });
+        window.addEventListener("keyup", function(e){
+            if (!isOk(e.keyCode)) return;
+            e.preventDefault();
+            var short = !!okTimer;
+            if (okTimer) { clearTimeout(okTimer); okTimer = null; }
+            if (short && !okLong) {
+                var a = document.activeElement;
+                if (a && a === okDownEl && a.click && a !== document.body) a.click();
+            }
+            okLong = false; okDownEl = null;
+        });
+
+        // ===================== Toast =====================
+        var toastTimer = null;
+        function toast(msg){
+            var t = document.getElementById("tvToast");
+            t.textContent = msg; t.classList.add("show");
+            clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2200);
+        }
+
+        // ===================== Options popup (D-pad friendly) =====================
+        var modalReturnFocus = null;
+        function modalOpen(){ return document.getElementById("tvModalBack").classList.contains("show"); }
+        function showModal(title, text, options){
+            var m = document.getElementById("tvModal");
+            if (!modalOpen()) modalReturnFocus = document.activeElement;
+            m.innerHTML = '<h3>' + esc(title) + '</h3>' + (text ? '<p>' + esc(text) + '</p>' : '');
+            options.forEach(function(o){
+                var b = document.createElement("div");
+                b.className = "opt tv-focusable" + (o.danger ? " danger" : "");
+                b.tabIndex = 0;
+                b.innerHTML = '<span class="ic">' + (o.icon || "") + '</span><span>' + esc(o.label) + '</span>';
+                b.onclick = function(){ if (!o.keepOpen) closeModal(); o.action && o.action(); };
+                m.appendChild(b);
+            });
+            document.getElementById("tvModalBack").classList.add("show");
+            var first = m.querySelector(".tv-focusable"); if (first) first.focus({ preventScroll: true });
+        }
+        function closeModal(){
+            document.getElementById("tvModalBack").classList.remove("show");
+            var r = modalReturnFocus; modalReturnFocus = null;
+            if (r && document.body.contains(r) && visible(r)) r.focus({ preventScroll: true });
+            else { var c = candidates(false)[0]; if (c) go(c); else go(document.querySelector(".tv-nav-item.active")); }
+        }
+        function directDownloadable(url){
+            var u = String(url || "").split("|")[0].toLowerCase();
+            return /^https?:\/\//.test(u) && u.indexOf(".m3u8") === -1 && u.indexOf(".mpd") === -1;
+        }
+        function startDownload(title, img, rawUrl){
+            send("TV_DOWNLOAD>" + JSON.stringify({ title: title, thumbnail: cleanImageUrl(img), url: parseVideoURL(rawUrl) }));
+            toast("⬇ Download started");
+        }
+        function openOptions(el){
+            var item = el._tvItem, type = el._tvType;
+            if (type === "movie") {
+                var title = item.title || "Movie";
+                var links = parseVideoLinks(item.link).filter(function(l){ return directDownloadable(l.rawUrl); });
+                var fav = isFav("movie", item);
+                var opts = [
+                    { icon: "▶", label: "Play", action: function(){ playMovie(item); } },
+                    { icon: fav ? "💔" : "❤", label: fav ? "Remove from Favorites" : "Add to Favorites", action: function(){ toggleFav("movie", item); } }
+                ];
+                if (links.length === 1) {
+                    opts.push({ icon: "⬇", label: "Download", action: function(){ startDownload(title, item.img, links[0].rawUrl); } });
+                } else if (links.length > 1) {
+                    opts.push({ icon: "⬇", label: "Download…", keepOpen: true, action: function(){
+                        showModal("Download: " + title, "Choose which link to download", links.map(function(l){
+                            return { icon: "⬇", label: l.label, action: function(){ startDownload(title + (l.label && l.label !== "Watch Now" ? " - " + l.label : ""), item.img, l.rawUrl); } };
+                        }).concat([{ icon: "✕", label: "Cancel", action: function(){} }]));
+                    } });
+                }
+                opts.push({ icon: "✕", label: "Cancel", action: function(){} });
+                showModal(title, item.details || item.date || "", opts);
+            } else if (type === "channel") {
+                var cf = isFav("channel", item);
+                showModal(item.title || "Channel", "24/7 Live", [
+                    { icon: "▶", label: "Play", action: function(){ playChannel(item); } },
+                    { icon: cf ? "💔" : "❤", label: cf ? "Remove from Favorites" : "Add to Favorites", action: function(){ toggleFav("channel", item); } },
+                    { icon: "✕", label: "Cancel", action: function(){} }
+                ]);
+            } else if (type === "fav") {
+                var it = item;
+                showModal(it.title || "Favorite", "", [
+                    { icon: "▶", label: "Play", action: function(){ playFav(it); } },
+                    { icon: "💔", label: "Remove from Favorites", danger: true, action: function(){ removeFav(it); } },
+                    { icon: "✕", label: "Cancel", action: function(){} }
+                ]);
+            } else if (type === "match" || type === "playlist") {
+                el.click();
+            }
+        }
+
+        // ===================== Favorites =====================
+        // Stored in the same format as the mobile app ({title, img, link, details, date}); channels add type:"channel".
+        var favs = [];
+        try { favs = JSON.parse(localStorage.getItem("rasvibe_fav_movies") || "[]") || []; } catch (e) { favs = []; }
+        if (!Array.isArray(favs)) favs = [];
+        function favKey(type, item){
+            if (type === "channel") return "ch|" + (item.title || "") + "|" + (item.link || "");
+            if (type === "fav") return (item.type === "channel" ? "ch|" : "mv|") + (item.title || "") + "|" + (item.link || "");
+            return "mv|" + (item.title || "") + "|" + (item.link || "");
+        }
+        function isFav(type, item){
+            if (!favs || !favs.length) return false;
+            var k = favKey(type, item);
+            for (var i = 0; i < favs.length; i++) if (favKey("fav", favs[i]) === k) return true;
+            return false;
+        }
+        function saveFavs(){
+            try { localStorage.setItem("rasvibe_fav_movies", JSON.stringify(favs)); } catch (e) {}
+            send("FAV_UPDATE>" + JSON.stringify(favs));
+            refreshFavBadges();
+            if (currentView === "favorites") renderFavorites();
+        }
+        function toggleFav(type, item){
+            var k = favKey(type, item);
+            var before = favs.length;
+            favs = favs.filter(function(f){ return favKey("fav", f) !== k; });
+            if (favs.length === before) {
+                var rec = type === "channel"
+                    ? { id: "ch_" + Date.now(), title: item.title || "", img: item.logo || "", link: item.link || "", details: "24/7 Live", type: "channel" }
+                    : { id: item.id || ("mv_" + Date.now()), title: item.title || "", img: item.img || "", link: item.link || "", details: item.details || "", date: item.date || "" };
+                favs.unshift(rec);
+                toast("❤ Added to Favorites");
+            } else {
+                toast("Removed from Favorites");
+            }
+            saveFavs();
+        }
+        function removeFav(it){
+            var k = favKey("fav", it);
+            favs = favs.filter(function(f){ return favKey("fav", f) !== k; });
+            toast("Removed from Favorites");
+            saveFavs();
+        }
+        function playFav(it){
+            if (it.type === "channel") playChannel({ title: it.title, logo: it.img, link: it.link });
+            else playMovie(it);
+        }
+        function refreshFavBadges(){
+            var keys = {}; favs.forEach(function(f){ keys[favKey("fav", f)] = 1; });
+            document.querySelectorAll("[data-favkey]").forEach(function(el){
+                el.classList.toggle("is-fav", !!keys[el.getAttribute("data-favkey")]);
+            });
+        }
+        function favCard(it){
+            var isCh = it.type === "channel";
+            var el = document.createElement("div");
+            el.tabIndex = 0;
+            el.className = (isCh ? "tv-card-landscape logo" : "tv-card-poster") + " tv-focusable is-fav";
+            el.setAttribute("data-title", it.title || "");
+            el.setAttribute("data-fkey", "fav:" + favKey("fav", it));
+            el._tvItem = it; el._tvType = "fav";
+            el.onclick = function(){ playFav(it); };
+            var img = cleanImageUrl(it.img);
+            el.innerHTML = '<span class="fav-badge">❤</span>' + (img ? '<img src="' + esc(img) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : "") +
+                '<div class="overlay"></div><div class="info"><div class="title">' + esc(it.title || "") + '</div><div class="sub">' + esc(isCh ? "24/7 Live" : (it.date || "")) + '</div></div>';
+            return el;
+        }
+        function renderFavorites(){
+            var body = document.getElementById("favBody");
+            var focusKey = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute("data-fkey");
+            var hadFocusInside = body.contains(document.activeElement);
+            var focusIndex = hadFocusInside ? Array.prototype.indexOf.call(body.querySelectorAll(".tv-focusable"), document.activeElement) : -1;
+            body.innerHTML = "";
+            document.getElementById("favCount").textContent = favs.length ? favs.length + " saved" : "";
+            document.getElementById("favClearBtn").style.display = favs.length ? "" : "none";
+            if (!favs.length) {
+                body.innerHTML = '<div class="tv-empty"><div class="big">❤️</div><div class="t1">No favorites yet</div><div class="t2">On any movie or TV channel, hold <b>OK</b> (or press <b>Menu</b>) and choose <b>Add to Favorites</b>.</div></div>';
+                if (hadFocusInside) go(document.querySelector(".tv-nav-item.active"));
+                return;
+            }
+            var movies = favs.filter(function(f){ return f.type !== "channel"; });
+            var chans = favs.filter(function(f){ return f.type === "channel"; });
+            function section(label, list, wide){
+                if (!list.length) return;
+                var t = document.createElement("div"); t.className = "tv-sub-title"; t.textContent = label + " (" + list.length + ")";
+                var g = document.createElement("div"); g.className = "tv-grid" + (wide ? " tv-grid-wide" : ""); g.style.marginBottom = "28px";
+                list.forEach(function(f){ g.appendChild(favCard(f)); });
+                body.appendChild(t); body.appendChild(g);
+            }
+            section("🎬 Movies & Series", movies, false);
+            section("📡 TV Channels", chans, true);
+            if (hadFocusInside) {
+                var all = body.querySelectorAll(".tv-focusable");
+                var target = null;
+                if (focusKey) all.forEach(function(el){ if (el.getAttribute("data-fkey") === focusKey) target = el; });
+                if (!target && all.length) target = all[Math.min(Math.max(focusIndex, 0), all.length - 1)];
+                if (target) go(target);
+            }
+        }
+        document.getElementById("favClearBtn").onclick = function(){
+            showModal("Clear all favorites?", "All " + favs.length + " saved items will be removed.", [
+                { icon: "🗑", label: "Yes, clear all", danger: true, action: function(){ favs = []; saveFavs(); toast("Favorites cleared"); go(document.querySelector(".tv-nav-item.active")); } },
+                { icon: "✕", label: "Cancel", action: function(){} }
+            ]);
+        };
+        window.tvReceiveFavorites = function(list){
+            if (!Array.isArray(list)) return;
+            favs = list;
+            try { localStorage.setItem("rasvibe_fav_movies", JSON.stringify(favs)); } catch (e) {}
+            refreshFavBadges();
+            if (currentView === "favorites") renderFavorites();
+        };
+
+        // ===================== Downloads =====================
+        var dlTimer = null, dlLastSig = "";
+        function startDownloadsPolling(){
+            stopDownloadsPolling();
+            document.getElementById("dlBody").innerHTML = '<div class="tv-empty"><div class="t2">Loading downloads…</div></div>';
+            dlLastSig = "";
+            send("TV_GET_DOWNLOADS");
+            dlTimer = setInterval(function(){ if (!modalOpen()) send("TV_GET_DOWNLOADS"); }, 1500);
+            if (!window.AppInventor && !window.CustomWebView) window.tvReceiveDownloads([], true);
+        }
+        function stopDownloadsPolling(){ if (dlTimer) { clearInterval(dlTimer); dlTimer = null; } }
+        function dlButtons(d){
+            if (d.state === "completed") return [["play", "▶ Play", "primary"], ["delete", "🗑 Delete", "danger"]];
+            if (d.state === "failed") return [["retry", "↻ Retry", "primary"], ["delete", "✕ Remove", "danger"]];
+            if (d.state === "downloading" || d.state === "queued") return [["pause", "❚❚ Pause", ""], ["delete", "✕ Cancel", "danger"]];
+            if (d.state === "removing") return [];
+            return [["resume", "▶ Resume", "primary"], ["delete", "✕ Cancel", "danger"]];
+        }
+        function dlStatusText(d){
+            if (d.state === "completed") return { t: "✓ Downloaded" + (d.size ? " • " + d.size : "") + " — ready to watch offline", c: "ok" };
+            if (d.state === "failed") return { t: "✕ Download failed", c: "err" };
+            if (d.state === "paused") return { t: "❚❚ Paused • " + d.percent + "%" + (d.size ? " • " + d.size : ""), c: "paused" };
+            if (d.state === "queued") return { t: "Waiting in queue…", c: "" };
+            if (d.state === "removing") return { t: "Removing…", c: "" };
+            return { t: d.status || ("Downloading • " + d.percent + "%"), c: "" };
+        }
+        function confirmDelete(d){
+            var done = d.state === "completed";
+            showModal(done ? "Delete this video?" : "Cancel this download?", d.title + (done ? " will be deleted from this device." : " will be stopped and removed."), [
+                { icon: "🗑", label: done ? "Delete" : "Yes, cancel", danger: true, action: function(){ send("TV_DL>delete>" + d.id); toast(done ? "Deleted" : "Download cancelled"); } },
+                { icon: "✕", label: "Keep it", action: function(){} }
+            ]);
+        }
+        window.tvReceiveDownloads = function(list, ready){
+            if (currentView !== "downloads") return;
+            var body = document.getElementById("dlBody");
+            if (!ready) { body.innerHTML = '<div class="tv-empty"><div class="t2">Loading downloads…</div></div>'; return; }
+            list = Array.isArray(list) ? list : [];
+            var done = list.filter(function(d){ return d.state === "completed"; }).length;
+            document.getElementById("dlCount").textContent = list.length ? (done + " ready • " + (list.length - done) + " in progress") : "";
+            var sig = list.map(function(d){ return d.id + ":" + d.state; }).join("|");
+            if (sig === dlLastSig && body.querySelector(".dl-row")) {
+                // Same rows: update progress text in place so the remote focus never jumps
+                list.forEach(function(d){
+                    var row = body.querySelector('[data-dlid="' + CSS.escape(d.id) + '"]'); if (!row) return;
+                    var st = dlStatusText(d), s = row.querySelector(".dl-status");
+                    s.textContent = st.t; s.className = "dl-status " + st.c;
+                    row.querySelector(".dl-bar > i").style.width = (d.state === "completed" ? 100 : d.percent) + "%";
+                });
+                return;
+            }
+            dlLastSig = sig;
+            var a = document.activeElement, focusKey = a && a.getAttribute && a.getAttribute("data-fkey");
+            var hadFocusInside = body.contains(a);
+            body.innerHTML = "";
+            if (!list.length) {
+                body.innerHTML = '<div class="tv-empty"><div class="big">⬇️</div><div class="t1">No downloads yet</div><div class="t2">On a movie, hold <b>OK</b> (or press <b>Menu</b>) and choose <b>Download</b>. Finished videos play here without internet.</div></div>';
+                if (hadFocusInside) go(document.querySelector(".tv-nav-item.active"));
+                return;
+            }
+            list.forEach(function(d){
+                var row = document.createElement("div");
+                row.className = "dl-row"; row.setAttribute("data-dlid", d.id);
+                var th = cleanImageUrl(d.thumb);
+                var st = dlStatusText(d);
+                row.innerHTML = '<div class="dl-thumb" style="' + (th ? "background-image:url('" + esc(th).replace(/'/g, "%27") + "')" : "") + '">' + (th ? "" : "🎬") + '</div>' +
+                    '<div class="dl-main"><div class="dl-title">' + esc(d.title) + '</div><div class="dl-status ' + st.c + '">' + esc(st.t) + '</div>' +
+                    '<div class="dl-bar"><i style="width:' + (d.state === "completed" ? 100 : d.percent) + '%"></i></div></div>';
+                var acts = document.createElement("div"); acts.className = "dl-actions";
+                dlButtons(d).forEach(function(b){
+                    var btn = document.createElement("div");
+                    btn.className = "dl-btn tv-focusable " + b[2]; btn.tabIndex = 0; btn.textContent = b[1];
+                    btn.setAttribute("data-fkey", d.id + "#" + b[0]);
+                    btn.onfocus = function(){ row.classList.add("row-focus"); };
+                    btn.onblur = function(){ row.classList.remove("row-focus"); };
+                    btn.onclick = function(){
+                        if (b[0] === "delete") confirmDelete(d);
+                        else send("TV_DL>" + b[0] + ">" + d.id);
+                    };
+                    acts.appendChild(btn);
+                });
+                row.appendChild(acts);
+                body.appendChild(row);
+            });
+            if (hadFocusInside || (a && a.closest && a.closest("#tvModal") === null && !a.closest(".tv-rail") && currentView === "downloads" && a === document.body)) {
+                var target = null, all = body.querySelectorAll(".tv-focusable");
+                if (focusKey) all.forEach(function(el){ if (el.getAttribute("data-fkey") === focusKey) target = el; });
+                if (!target && focusKey) { var id = focusKey.split("#")[0]; all.forEach(function(el){ if (!target && el.getAttribute("data-fkey").indexOf(id + "#") === 0) target = el; }); }
+                if (!target && all.length) target = all[0];
+                if (target) go(target);
+            }
+        };
+
+        // ===================== Called by the app =====================
+        window.tvOpenView = function(name){
+            if (!VIEWS[name]) return;
+            if (modalOpen()) closeModal();
+            switchView(name);
+            setTimeout(function(){
+                var c = candidates(false)[0];
+                go(c || document.querySelector(".tv-nav-item.active"));
+            }, 120);
+        };
+        // Back key: close popup -> go back to Home view -> let the app handle it (exit prompt)
+        window.tvHandleBack = function(){
+            if (modalOpen()) { closeModal(); return true; }
+            if (currentView !== "home") { switchView("home"); go(document.getElementById("navHome")); return true; }
+            var a = document.activeElement;
+            if (a && !a.closest(".tv-rail")) { go(document.getElementById("navHome")); return true; }
+            return false;
+        };
+        document.getElementById("tvModalBack").addEventListener("click", function(e){ if (e.target.id === "tvModalBack") closeModal(); });
+
+        send("TV_GET_FAVS");
+        refreshFavBadges();
+
+        setTimeout(function(){ go(document.getElementById("heroBtn")); }, 600);
+    })();
+    </script>
+</body>
+</html>

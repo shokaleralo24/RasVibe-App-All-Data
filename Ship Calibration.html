@@ -1080,13 +1080,6 @@ const getL = (n,p,m) => {
     );
 };
 
-const gA = dn =>
-    (dn<770
-        ? 341.0957
-        : dn<=788
-            ? 594.5418
-            : 186.9696+0.48618*dn
-    )/(dn*dn);
 
 function onDipChange(){
     isManualVolume = false;
@@ -1096,6 +1089,41 @@ function onDipChange(){
 function onManualVolumeChange(){
     isManualVolume = true;
     calcAll();
+}
+
+/* ---- ASTM D1250-80 Tables 53B/54B/56 — Vessel From T-এর হিসাবের হুবহু কপি (glass correction ও rounding ঠিক করা) ---- */
+function astmR(x, d) {                 // half-up rounding, safe against binary float error
+  var s = Number(x).toPrecision(15);
+  var v = Math.round(Math.abs(Number(s + 'e' + d)) + 1e-9) * (x < 0 ? -1 : 1);
+  return Number(v + 'e-' + d);
+}
+function astmT05(t) { return astmR(Math.round(astmR(t, 6) / 0.05) * 0.05, 2); }   // nearest 0.05 °C
+function astmAlpha(rho) {            // rho = density @15°C in kg/m³ (Table 53B/54B constants)
+  if (rho < 770.5) return 346.4228 / (rho * rho) + 0.4388 / rho;          // gasolines
+  if (rho < 787.5) return -0.00336312 + 2680.3206 / (rho * rho);         // transition zone
+  if (rho < 838.5) return 594.5418 / (rho * rho);                        // jet fuels / kerosene
+  return 186.9696 / (rho * rho) + 0.4862 / rho;                          // fuel oils / diesel
+}
+function astmCtl(rho15, t) {
+  var a = astmAlpha(rho15), dt = t - 15;
+  return Math.exp(-a * dt * (1 + 0.8 * a * dt));
+}
+function astmVcf54B(rho15, t) {       // Table 54B: VCF to 15 °C, table value 4 dp
+  return astmR(astmCtl(astmR(rho15, 1), astmT05(t)), 4);
+}
+function astmD15_53B(obs, t) {  // Table 53B: obs & result in kg/m³, glass hydrometer correction included
+  obs = astmR(obs, 1); t = astmT05(t);
+  var dt = t - 15;
+  var corrected = obs * (1 - 0.000023 * dt - 0.00000002 * dt * dt);
+  var r = astmR(corrected, 3);
+  for (var i = 0; i < 100; i++) {
+    var next = astmR(corrected / astmR(astmCtl(r, t), 6), 3);
+    var lim = (next >= 770.5 && next < 787.5) ? 0.07 : 0.05;
+    var done = Math.abs(next - r) < lim;
+    r = next;
+    if (done) break;
+  }
+  return astmR(r, 1);
 }
 
 function calcAll(){
@@ -1135,65 +1163,23 @@ function calcAll(){
         return;
     }
 
-    const deltaTemp = temp-15;
-    const remainder = observedDensity%1;
+    const obsKg = observedDensity < 2 ? observedDensity * 1000 : observedDensity;   // g/ml হলে kg/m3
+    const roundedDensity15 = astmD15_53B(obsKg, temp);   // Table 53B, 0.1 kg/m3
+    const vcf = astmVcf54B(roundedDensity15, temp);      // Table 54B, 4 dp
 
-    const obsD =
-        Math.abs(remainder-.25)<.001
-            ? Math.floor(observedDensity)
-            : Math.abs(remainder-.75)<.001
-                ? Math.ceil(observedDensity)
-                : Math.round(observedDensity*2)/2;
-
-    const alphaGlass = .000023;
-    const betaGlass = .000000002;
-
-    const hydD = obsD*(
-        1-alphaGlass*deltaTemp
-        -betaGlass*deltaTemp*deltaTemp
-    );
-
-    let density15 = hydD;
-
-    for(let i=0;i<25;i++){
-        const alpha = gA(density15);
-        const iterVCF = Math.exp(
-            -alpha*deltaTemp*(1+.8*alpha*deltaTemp)
-        );
-        density15 = hydD/iterVCF;
-    }
-
-    const roundedDensity15 = Math.round(density15*10)/10;
-    const finalAlpha = gA(roundedDensity15);
-
-    const rawVCF = Math.exp(
-        -finalAlpha*deltaTemp*
-        (1+.8*finalAlpha*deltaTemp)
-    );
-
-    if(!Number.isFinite(rawVCF)||rawVCF<=0){
-        [
-            'den15','vcf','netVolume','wcf',
-            'liter','mt','barrels'
-        ].forEach(id=>setVal(id,''));
-        return;
-    }
-
-    const vcf = parseFloat(rawVCF.toFixed(4));
-
-    setVal('den15',roundedDensity15.toFixed(1));
+    setVal('den15',astmR(roundedDensity15 / 1000, 4).toFixed(4));   // g/ml, 4 dp (Vessel From T)
     setVal('vcf',vcf.toFixed(4));
 
     if(Number.isFinite(volume)){
-        const netV = volume*vcf;
-        const wcf = roundedDensity15-1.1;
-        const liter = netV*(wcf/1000);
-
-        setVal('netVolume',netV.toFixed(2));
-        setVal('wcf',wcf.toFixed(1));
+        const netV = astmR(volume * vcf, 0);                  // whole litres @15°C
+        const wcf = astmR((roundedDensity15 - 1.1) / 1000, 4);  // Table 56, g/ml 4 dp (Vessel From T)
+        const liter = astmR(netV * wcf, 2);                    // kg
+        const mtV = astmR(netV * wcf / 1000, 3);               // metric tons in air, 3 dp
+        setVal('netVolume',netV.toFixed(0));
+        setVal('wcf',wcf.toFixed(4));
         setVal('liter',liter.toFixed(2));
-        setVal('mt',(liter/1000).toFixed(3));
-        setVal('barrels',(netV/158.987459).toFixed(2));
+        setVal('mt',mtV.toFixed(3));
+        setVal('barrels',astmR(netV / 158.987, 2).toFixed(2));
     }else{
         [
             'netVolume','wcf','liter','mt','barrels'

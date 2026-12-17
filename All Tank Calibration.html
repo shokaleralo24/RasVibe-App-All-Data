@@ -1223,7 +1223,7 @@ function astmD15_53B(obs, t) {  // Table 53B: obs & result in kg/m³, glass hydr
             if ($('wcf')) $('wcf').value = wcf.toFixed(4);
             if ($('liter')) $('liter').value = liter.toFixed(2);
             if ($('mt')) $('mt').value = mtV.toFixed(3);
-            if ($('barrels')) $('barrels').value = astmR(netV / 158.987, 2).toFixed(2);
+            if ($('barrels')) $('barrels').value = String(Math.floor(astmR(netV / 1000 * astmR(6.289811 / astmCtl(astmR(roundedDensity15, 1), 15 + 5 / 9), 4), 6) + 1e-9));
         } else {
             ['netVolume', 'wcf', 'liter', 'mt', 'barrels'].forEach(function(id) {
                 var el = $(id);

@@ -1174,7 +1174,7 @@ function calcAll(){
         const netV = astmR(volume * vcf, 0);                  // whole litres @15°C
         const wcf = astmR((roundedDensity15 - 1.1) / 1000, 4);  // Table 56, g/ml 4 dp (Vessel From T)
         const liter = astmR(netV * wcf, 2);                    // kg
-        const mtV = astmR(netV * wcf / 1000, 3);               // metric tons in air, 3 dp
+        const mtV = Math.floor(astmR(netV * wcf, 6) + 1e-9) / 1000;   // metric tons in air, 3 dp, truncated like challan
         setVal('netVolume',netV.toFixed(0));
         setVal('wcf',wcf.toFixed(4));
         setVal('liter',liter.toFixed(2));

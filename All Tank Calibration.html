@@ -1218,7 +1218,7 @@ function astmD15_53B(obs, t) {  // Table 53B: obs & result in kg/m³, glass hydr
             var netV = astmR(volume * vcf, 0);                  // whole litres @15°C
             var wcf = astmR((roundedDensity15 - 1.1) / 1000, 4);  // Table 56, g/ml 4 dp (Vessel From T)
             var liter = astmR(netV * wcf, 2);                    // kg
-            var mtV = astmR(netV * wcf / 1000, 3);               // metric tons in air, 3 dp
+            var mtV = Math.floor(astmR(netV * wcf, 6) + 1e-9) / 1000;   // metric tons in air, 3 dp, truncated like challan
             if ($('netVolume')) $('netVolume').value = netV.toFixed(0);
             if ($('wcf')) $('wcf').value = wcf.toFixed(4);
             if ($('liter')) $('liter').value = liter.toFixed(2);

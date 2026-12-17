@@ -1179,7 +1179,7 @@ function calcAll(){
         setVal('wcf',wcf.toFixed(4));
         setVal('liter',liter.toFixed(2));
         setVal('mt',mtV.toFixed(3));
-        setVal('barrels',astmR(netV / 158.987, 2).toFixed(2));
+        setVal('barrels',String(Math.floor(astmR(netV / 1000 * astmR(6.289811 / astmCtl(astmR(roundedDensity15, 1), 15 + 5 / 9), 4), 6) + 1e-9)));
     }else{
         [
             'netVolume','wcf','liter','mt','barrels'

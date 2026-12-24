@@ -1254,7 +1254,7 @@ window.rasCacheSet = function (k, v) {
       });
     }
     /* live list + full backup snapshot; live wins for movies in both, so the list never shrinks */
-    Promise.all([getList("https://raw.githubusercontent.com/app501733661143-netizen/Movie-Playlist-To-json/refs/heads/main/movies.json"), getList("https://raw.githubusercontent.com/shokaleralo24/RasVibe-App-All-Data/main/data/movies_backup.json")]).then(function (lists) {
+    Promise.all([getList("https://raw.githubusercontent.com/app501733661143-netizen/MLSBD/refs/heads/main/movies.json"), getList("https://raw.githubusercontent.com/app501733661143-netizen/MLSBD/refs/heads/main/movies.json")]).then(function (lists) {
       if (!lists[0] && !lists[1]) throw new Error("all movie sources failed");
       var seen = {},
         merged = [];
